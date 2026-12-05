@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="../../base.css" />
     <link rel="shortcut icon" type="image/x-icon" href="../../favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="../../theme.js"></script>
     <style type='text/css'>
         .coverage-summary .sorter {
             background-image: url(../../sort-arrow-sprite.png);
@@ -19,6 +20,16 @@
 <body>
 <div class='wrapper'>
     <div class='pad1'>
+        
+        <label class="theme-select quiet">
+            Theme
+            <select id="themeSelect" autocomplete="off">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="legacy">Legacy</option>
+            </select>
+        </label>
+
         <h1><a href="../../index.html">All files</a> / <a href="index.html">src/pages</a> AboutPage.vue</h1>
         <div class='clearfix'>
             
@@ -217,48 +228,48 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">&lt;template&gt;
 <span class="cstat-no" title="statement not covered" >  &lt;q-page padding&gt;</span>
-<span class="fstat-no" title="function not covered" >    &lt;div <span class="cstat-no" title="statement not covered" >c</span>lass="q-mb-lg text-h5"&gt;{{ t</span>('about.title') }}&lt;/div&gt;<span class="cstat-no" title="statement not covered" ></span>
+<span class="fstat-no" title="function not covered" >    &lt;div <span class="cstat-no" title="statement not covered" >c</span>lass="q-mb-lg text-h5"&gt;{{ t</span>('about.title') }}&lt;/div<span class="cstat-no" title="statement not covered" >&gt;</span>
 &nbsp;
     &lt;!-- Frontend --&gt;
     &lt;q-card flat bordered class="q-mb-md"&gt;
 <span class="fstat-no" title="function not covered" >      &lt;q-card-section&gt;</span>
-<span class="fstat-no" title="function not covered" >        &lt;div <span class="cstat-no" title="statement not covered" >c</span>lass="text-subtitle1 text-weight-medium q-mb-sm"&gt;{{ t</span>('about.frontend') }}&lt;/div&gt;<span class="cstat-no" title="statement not covered" ></span>
+<span class="fstat-no" title="function not covered" >        &lt;div <span class="cstat-no" title="statement not covered" >c</span>lass="text-subtitle1 text-weight-medium q-mb-sm"&gt;{{ t</span>('about.frontend') }}&lt;/div<span class="cstat-no" title="statement not covered" >&gt;</span>
         &lt;q-list dense&gt;
 <span class="fstat-no" title="function not covered" >          &lt;q-item&gt;</span>
 <span class="fstat-no" title="function not covered" >            &lt;q-item-section&gt;</span>
-<span class="fstat-no" title="function not covered" >              &lt;q-item-label o</span>verline&gt;<span class="fstat-no" title="function not covered" >{{ t</span>('about.name') }}<span class="cstat-no" title="statement not covered" >&lt;</span>/q-item-label&gt;<span class="cstat-no" title="statement not covered" ></span>
+<span class="fstat-no" title="function not covered" >              &lt;q-item-label o</span>verline&gt;<span class="fstat-no" title="function not covered" >{{ t</span>('about.name') }}<span class="cstat-no" title="statement not covered" >&lt;</span>/q-item-label<span class="cstat-no" title="statement not covered" >&gt;</span>
               &lt;q-item-label&gt;<span class="fstat-no" title="function not covered" >{{ a</span>ppName }}<span class="cstat-no" title="statement not covered" >&lt;</span>/q-item-label&gt;
-            &lt;/q-item-section&gt;<span class="cstat-no" title="statement not covered" ></span>
-          &lt;/q-item&gt;<span class="cstat-no" title="statement not covered" ></span>
+            &lt;/q-item-section<span class="cstat-no" title="statement not covered" >&gt;</span>
+          &lt;/q-item<span class="cstat-no" title="statement not covered" >&gt;</span>
           &lt;q-item&gt;
 <span class="fstat-no" title="function not covered" >            &lt;q-item-section&gt;</span>
-<span class="fstat-no" title="function not covered" >              &lt;q-item-label o</span>verline&gt;<span class="fstat-no" title="function not covered" >{{ t</span>('about.version') }}<span class="cstat-no" title="statement not covered" >&lt;</span>/q-item-label&gt;<span class="cstat-no" title="statement not covered" ></span>
+<span class="fstat-no" title="function not covered" >              &lt;q-item-label o</span>verline&gt;<span class="fstat-no" title="function not covered" >{{ t</span>('about.version') }}<span class="cstat-no" title="statement not covered" >&lt;</span>/q-item-label<span class="cstat-no" title="statement not covered" >&gt;</span>
               &lt;q-item-label&gt;<span class="fstat-no" title="function not covered" >{{ a</span>ppVersion }}<span class="cstat-no" title="statement not covered" >&lt;</span>/q-item-label&gt;
-            &lt;/q-item-section&gt;<span class="cstat-no" title="statement not covered" ></span>
+            &lt;/q-item-section<span class="cstat-no" title="statement not covered" >&gt;</span>
           &lt;/q-item&gt;
         &lt;/q-list&gt;
-      &lt;/q-card-section&gt;<span class="cstat-no" title="statement not covered" ></span>
+      &lt;/q-card-section<span class="cstat-no" title="statement not covered" >&gt;</span>
     &lt;/q-card&gt;
 &nbsp;
     &lt;!-- Core service --&gt;
 <span class="branch-0 cbranch-no" title="branch not covered" >    &lt;q-card v-if="serviceName" flat bordered&gt;</span>
 <span class="fstat-no" title="function not covered" >      &lt;q-card-section&gt;</span>
-<span class="fstat-no" title="function not covered" >        &lt;div <span class="cstat-no" title="statement not covered" >c</span>lass="text-subtitle1 text-weight-medium q-mb-sm"&gt;{{ t</span>('about.service') }}&lt;/div&gt;<span class="cstat-no" title="statement not covered" ></span>
+<span class="fstat-no" title="function not covered" >        &lt;div <span class="cstat-no" title="statement not covered" >c</span>lass="text-subtitle1 text-weight-medium q-mb-sm"&gt;{{ t</span>('about.service') }}&lt;/div<span class="cstat-no" title="statement not covered" >&gt;</span>
         &lt;q-list dense&gt;
 <span class="fstat-no" title="function not covered" >          &lt;q-item&gt;</span>
 <span class="fstat-no" title="function not covered" >            &lt;q-item-section&gt;</span>
-<span class="fstat-no" title="function not covered" >              &lt;q-item-label o</span>verline&gt;<span class="fstat-no" title="function not covered" >{{ t</span>('about.name') }}<span class="cstat-no" title="statement not covered" >&lt;</span>/q-item-label&gt;<span class="cstat-no" title="statement not covered" ></span>
+<span class="fstat-no" title="function not covered" >              &lt;q-item-label o</span>verline&gt;<span class="fstat-no" title="function not covered" >{{ t</span>('about.name') }}<span class="cstat-no" title="statement not covered" >&lt;</span>/q-item-label<span class="cstat-no" title="statement not covered" >&gt;</span>
               &lt;q-item-label&gt;<span class="fstat-no" title="function not covered" >{{ s</span>erviceName }}<span class="cstat-no" title="statement not covered" >&lt;</span>/q-item-label&gt;
-            &lt;/q-item-section&gt;<span class="cstat-no" title="statement not covered" ></span>
-          &lt;/q-item&gt;<span class="cstat-no" title="statement not covered" ></span>
+            &lt;/q-item-section<span class="cstat-no" title="statement not covered" >&gt;</span>
+          &lt;/q-item<span class="cstat-no" title="statement not covered" >&gt;</span>
           &lt;q-item&gt;
 <span class="fstat-no" title="function not covered" >            &lt;q-item-section&gt;</span>
-<span class="fstat-no" title="function not covered" >              &lt;q-item-label o</span>verline&gt;<span class="fstat-no" title="function not covered" >{{ t</span>('about.version') }}<span class="cstat-no" title="statement not covered" >&lt;</span>/q-item-label&gt;<span class="cstat-no" title="statement not covered" ></span>
+<span class="fstat-no" title="function not covered" >              &lt;q-item-label o</span>verline&gt;<span class="fstat-no" title="function not covered" >{{ t</span>('about.version') }}<span class="cstat-no" title="statement not covered" >&lt;</span>/q-item-label<span class="cstat-no" title="statement not covered" >&gt;</span>
               &lt;q-item-label&gt;<span class="fstat-no" title="function not covered" >{{ s</span>erviceVersion }}<span class="cstat-no" title="statement not covered" >&lt;</span>/q-item-label&gt;
-            &lt;/q-item-section&gt;<span class="cstat-no" title="statement not covered" ></span>
+            &lt;/q-item-section<span class="cstat-no" title="statement not covered" >&gt;</span>
           &lt;/q-item&gt;
         &lt;/q-list&gt;
-      &lt;/q-card-section&gt;<span class="cstat-no" title="statement not covered" ></span>
+      &lt;/q-card-section<span class="cstat-no" title="statement not covered" >&gt;</span>
     &lt;/q-card&gt;
   &lt;/q-page&gt;
 &lt;/template&gt;
@@ -268,13 +279,13 @@ import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { api } from '@sylvia-iot/shared'
 &nbsp;
-const { t } =<span class="cstat-no" title="statement not covered" > useI18n()</span>
+const { t } = <span class="cstat-no" title="statement not covered" >useI18n()</span>
 &nbsp;
-const appName = <span class="cstat-no" title="statement not covered" >process.env.VITE_APP_NAME</span>
-const appVersion = <span class="cstat-no" title="statement not covered" >process.env.VITE_APP_VERSION</span>
+const appName = <span class="cstat-no" title="statement not covered" >import.meta.env.VITE_APP_NAME</span>
+const appVersion = <span class="cstat-no" title="statement not covered" >import.meta.env.VITE_APP_VERSION</span>
 &nbsp;
-const serviceName =<span class="cstat-no" title="statement not covered" > ref('')</span>
-const serviceVersion =<span class="cstat-no" title="statement not covered" > ref('')</span>
+const serviceName = <span class="cstat-no" title="statement not covered" >ref('')</span>
+const serviceVersion = <span class="cstat-no" title="statement not covered" >ref('')</span>
 &nbsp;
 <span class="cstat-no" title="statement not covered" >onMounted(<span class="fstat-no" title="function not covered" >async </span>() =&gt; {</span>
   const baseUrl = <span class="cstat-no" title="statement not covered" >window.config?.coremgr?.baseUrl || ''</span>
@@ -297,8 +308,8 @@ const serviceVersion =<span class="cstat-no" title="statement not covered" > ref
             </div><!-- /wrapper -->
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
-                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-04-05T16:15:34.512Z
+                <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
+                at 2026-12-05T16:41:38.529Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

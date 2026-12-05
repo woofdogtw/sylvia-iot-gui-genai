@@ -1,1 +1,1 @@
-genhtml ./coverage/lcov.info -o coverage/html
+genhtml --ignore-errors category,category ./coverage/lcov.info -o coverage/html

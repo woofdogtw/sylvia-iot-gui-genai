@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="../../base.css" />
     <link rel="shortcut icon" type="image/x-icon" href="../../favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="../../theme.js"></script>
     <style type='text/css'>
         .coverage-summary .sorter {
             background-image: url(../../sort-arrow-sprite.png);
@@ -19,13 +20,23 @@
 <body>
 <div class='wrapper'>
     <div class='pad1'>
+        
+        <label class="theme-select quiet">
+            Theme
+            <select id="themeSelect" autocomplete="off">
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="legacy">Legacy</option>
+            </select>
+        </label>
+
         <h1><a href="../../index.html">All files</a> / <a href="index.html">src/layouts</a> MainLayout.vue</h1>
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">3.19% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>0/94</span>
+                <span class='fraction'>3/94</span>
             </div>
         
             
@@ -44,9 +55,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">0% </span>
+                <span class="strong">3.33% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>0/90</span>
+                <span class='fraction'>3/90</span>
             </div>
         
             
@@ -435,11 +446,11 @@
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
-<span class="cline-any cline-no">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-no">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-no">&nbsp;</span>
@@ -690,11 +701,11 @@
     &lt;q-dialog v-model="<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >showProfile"</span> @k</span>eydown.enter.prevent="saveProfile"&gt;
 <span class="fstat-no" title="function not covered" >      &lt;q-card s</span>tyle="min-width: 400px"&gt;
 <span class="fstat-no" title="function not covered" >        &lt;q-card-section&gt;</span>
-<span class="fstat-no" title="function not covered" >          &lt;div <span class="cstat-no" title="statement not covered" >c</span>lass="text-h6"&gt;{{ t</span>('auth.profile') }}&lt;/div&gt;<span class="cstat-no" title="statement not covered" ></span>
+<span class="fstat-no" title="function not covered" >          &lt;div c</span>lass="text-h6"&gt;{{ t('auth.profile') }}&lt;/div&gt;<span class="cstat-no" title="statement not covered" ></span>
         &lt;/q-card-section&gt;<span class="cstat-no" title="statement not covered" ></span>
         &lt;q-card-section&gt;
-<span class="fstat-no" title="function not covered" >          &lt;div <span class="cstat-no" title="statement not covered" >c</span>lass="q-mb-md"&gt;</span>
-            &lt;span <span class="cstat-no" title="statement not covered" >class="text-weight-medium"&gt;{{ a</span>uthStore.user?.account }}&lt;/span&gt;
+<span class="fstat-no" title="function not covered" >          &lt;div c</span>lass="q-mb-md"&gt;
+            &lt;span class="text-weight-medium"&gt;{{ authStore.user?.account }}&lt;/span&gt;
           &lt;/div&gt;<span class="cstat-no" title="statement not covered" ></span>
           &lt;q-input
             v-model="<span class="cstat-no" title="statement not covered" ><span class="fstat-no" title="function not covered" >profileForm.</span>name"</span>
@@ -734,21 +745,21 @@ import { useAuthStore } from 'stores/auth-store.js'
 import { usePluginStore } from 'stores/plugin-store.js'
 import { api, coremgrUrl } from '@sylvia-iot/shared'
 &nbsp;
-const { t } =<span class="cstat-no" title="statement not covered" > useI18n()</span>
-const $q =<span class="cstat-no" title="statement not covered" > useQuasar()</span>
-const route =<span class="cstat-no" title="statement not covered" > useRoute()</span>
-const router =<span class="cstat-no" title="statement not covered" > useRouter()</span>
+const { t } = <span class="cstat-no" title="statement not covered" >useI18n()</span>
+const $q = <span class="cstat-no" title="statement not covered" >useQuasar()</span>
+const route = <span class="cstat-no" title="statement not covered" >useRoute()</span>
+const router = <span class="cstat-no" title="statement not covered" >useRouter()</span>
 <span class="cstat-no" title="statement not covered" >useAppStore() </span>// Initialize theme from saved preferences / OS preference
-const authStore =<span class="cstat-no" title="statement not covered" > useAuthStore()</span>
-const pluginStore =<span class="cstat-no" title="statement not covered" > usePluginStore()</span>
+const authStore = <span class="cstat-no" title="statement not covered" >useAuthStore()</span>
+const pluginStore = <span class="cstat-no" title="statement not covered" >usePluginStore()</span>
 &nbsp;
-const leftDrawerOpen =<span class="cstat-no" title="statement not covered" > ref(false)</span>
+const leftDrawerOpen = <span class="cstat-no" title="statement not covered" >ref(false)</span>
 &nbsp;
-const userName =<span class="cstat-no" title="statement not covered" > computed(<span class="fstat-no" title="function not covered" >()</span> =&gt; {</span>
+const userName = <span class="cstat-no" title="statement not covered" >computed(<span class="fstat-no" title="function not covered" >()</span> =&gt; {</span>
 <span class="cstat-no" title="statement not covered" >  return authStore.user?.name || authStore.user?.account || ''</span>
 })
 &nbsp;
-const currentTitle =<span class="cstat-no" title="statement not covered" > computed(<span class="fstat-no" title="function not covered" >()</span> =&gt; {</span>
+const currentTitle = <span class="cstat-no" title="statement not covered" >computed(<span class="fstat-no" title="function not covered" >()</span> =&gt; {</span>
 <span class="cstat-no" title="statement not covered" >  if (route.meta?.title) {</span>
 <span class="cstat-no" title="statement not covered" >    return route.meta.title</span>
   }
@@ -783,8 +794,8 @@ async function <span class="fstat-no" title="function not covered" >handleLogout
 }
 &nbsp;
 // Profile dialog
-const showProfile =<span class="cstat-no" title="statement not covered" > ref(false)</span>
-const profileForm =<span class="cstat-no" title="statement not covered" > ref({ name: '', password: '', info: '' })</span>
+const showProfile = <span class="cstat-no" title="statement not covered" >ref(false)</span>
+const profileForm = <span class="cstat-no" title="statement not covered" >ref({ name: '', password: '', info: '' })</span>
 &nbsp;
 function <span class="fstat-no" title="function not covered" >openProfileDialog(</span>) {
   const user = <span class="cstat-no" title="statement not covered" >authStore.user || {}</span>
@@ -834,8 +845,8 @@ async function <span class="fstat-no" title="function not covered" >saveProfile(
             </div><!-- /wrapper -->
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
-                <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-04-05T16:15:34.512Z
+                <a href="https://vitest.dev/" target="_blank" rel="noopener noreferrer">Vitest</a>
+                at 2026-12-05T16:41:38.529Z
             </div>
         <script src="../../prettify.js"></script>
         <script>
