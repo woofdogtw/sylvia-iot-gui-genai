@@ -50,7 +50,7 @@ Requires Sylvia-IoT core 0.5 or later. External plugins (`window.sylviaShell.htt
   - Runtime: `@quasar/extras` ^1.17.0→^2.1.0, `axios` ^1.13.6→^1.22.0, `pinia` ^3.0.4→^4.1.0, `quasar` ^2.18.7→^2.36.0, `vue` ^3.5.30→^3.5.47, `vue-i18n` ^11.3.0→^11.4.25, `vue-router` ^5.0.4→^5.6.1; new `@noble/hashes` ^2.4.0.
   - Development: `@playwright/test` ^1.58.2→^1.65.2, `@quasar/app-vite` ^2.5.2→^3.10.4, `@vitejs/plugin-vue` ^6.0.5→^6.1.1, `@vitest/coverage-v8` ^4.1.0→^5.1.2, `@vue/test-utils` ^2.4.6→^2.6.0, `eslint` ^10.0.3→^10.16.0, `eslint-plugin-vue` ^10.8.0→^10.13.0, `jsdom` ^29.0.1→^31.0.1, `vitest` ^4.1.0→^5.1.2.
   - `overrides` for `glob` and `editorconfig` of `js-beautify`, so that `npm audit` reports no vulnerabilities.
-- **CI**: `ubuntu-26.04`, Node.js 26, `actions/checkout` v6→v7, `actions/setup-node` v6→v7 and `ghr` v0.18.0→v0.18.6. The OAuth2 client patch script uses PKCE, and E2E tests cover PKCE login, unit invitations and members, user verification, telemetry and CSV downloads.
+- **CI**: `ubuntu-26.04`, Node.js 26, `actions/checkout` v6→v7, `actions/setup-node` v6→v7 and `ghr` v0.18.0→v0.18.6. The OAuth2 client patch script uses PKCE, and E2E tests cover PKCE login, unit invitations and members, user verification, telemetry and CSV downloads. `genhtml` ignores the line categories that lcov 2.4 (`ubuntu-26.04`) cannot assign to `@vitest/coverage-v8` 5 reports, and the coverage report is also generated on pull requests.
 - **Docker**: nginx base image updated from `1.29.6-alpine-slim` to `1.30.8-alpine-slim`.
 
 ### Fixed

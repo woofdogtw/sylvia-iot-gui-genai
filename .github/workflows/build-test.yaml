@@ -25,8 +25,8 @@ jobs:
       - run: npm run lint
       - run: npm run test:coverage
 
+      # Also on pull requests, so that coverage report problems show up before merging.
       - name: Install lcov and badge generator
-        if: github.event_name != 'pull_request'
         run: |
           sudo apt-get install -y lcov
           curl -kLO https://github.com/romainreignier/lcov_badge_generator/releases/download/$LCOV_BADGE_VER/lcov_badge_generator
@@ -34,7 +34,6 @@ jobs:
           sudo install lcov_badge_generator /usr/local/bin
 
       - name: Generate coverage badge
-        if: github.event_name != 'pull_request'
         run: npm run badge -w packages/shell
 
       - name: Collect coverage report
