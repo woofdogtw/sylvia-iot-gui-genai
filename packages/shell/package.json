@@ -14,7 +14,7 @@
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "badge": "genhtml ./coverage/lcov.info -o coverage/html && lcov_badge_generator -o coverage/badge.svg coverage/html/index.html"
+    "badge": "genhtml --ignore-errors category,category ./coverage/lcov.info -o coverage/html && lcov_badge_generator -o coverage/badge.svg coverage/html/index.html"
   },
   "dependencies": {
     "@quasar/extras": "^2.1.0",
