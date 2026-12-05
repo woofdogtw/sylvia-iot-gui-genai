@@ -116,6 +116,12 @@ test.describe('Router Plugin Pages', () => {
     await page.waitForTimeout(2000)
     // Should not have an error notification blocking the page
     await expect(page.locator('.q-notification--negative')).toHaveCount(0)
+    // Every WAN card shows its route metric (read only: editing would change the host's network).
+    const cards = page.getByTestId('wan-card')
+    const count = await cards.count()
+    for (let i = 0; i < count; i++) {
+      await expect(cards.nth(i).getByTestId('wan-metric')).toHaveText(/^\d+$|^Auto \(\d+\)$|^自動（\d+）$/)
+    }
   })
 
   test('should display LAN page content from real backend', async ({ page }) => {

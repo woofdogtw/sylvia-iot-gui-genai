@@ -327,8 +327,9 @@ import { useListPage } from '../composables/useListPage.js'
 import { useRoles } from '../composables/useRoles.js'
 import { clientApi, userApi } from '../api/index.js'
 import { trimValue } from '../utils/validate.js'
-import { exportCsv } from '../utils/csv.js'
-import { showApiError, notifySuccess } from '../utils/notify.js'
+import { coremgrUrl } from '@sylvia-iot/shared'
+import { exportCsv } from '@sylvia-iot/shared/utils/csv.js'
+import { showApiError, notifySuccess, runDelete } from '../utils/notify.js'
 import { formatTime } from '../utils/format.js'
 
 const { t } = useI18n()
@@ -550,20 +551,13 @@ function openDeleteDialog(row) {
 }
 
 async function submitDelete() {
-  try {
-    await clientApi.delete(deleteItem.value.clientId)
-    notifySuccess(t('core.common.deleteSuccess'))
-    showDelete.value = false
-    refresh()
-  } catch (err) {
-    showApiError(err, t)
-  }
+  await runDelete(() => clientApi.delete(deleteItem.value.clientId), t, () => { showDelete.value = false; refresh() })
 }
 
 // ── CSV Export ──
 async function onExportCsv() {
   try {
-    await exportCsv('/api/v1/client/list', 'clients.csv', filterParams)
+    await exportCsv(coremgrUrl('/api/v1/client/list'), 'clients.csv', filterParams)
   } catch (err) {
     showApiError(err, t)
   }

@@ -7,6 +7,9 @@ import { api } from '@sylvia-iot/shared'
  */
 export function useRoles() {
   const roles = ref({})
+  const userId = ref('')
+  const account = ref('')
+  const name = ref('')
   const loaded = ref(false)
 
   const isAdmin = computed(() => !!roles.value.admin)
@@ -15,21 +18,44 @@ export function useRoles() {
   const isService = computed(() => !!roles.value.service)
   const isAdminOrManager = computed(() => isAdmin.value || isManager.value)
 
+  let loadedPromise = null
+
   async function fetchRoles() {
     try {
       const baseUrl = window.config?.auth?.baseUrl || ''
       const res = await api.get(`${baseUrl}/api/v1/auth/tokeninfo`)
-      roles.value = res.data?.data?.roles || {}
+      const data = res.data?.data || {}
+      roles.value = data.roles || {}
+      userId.value = data.userId || ''
+      account.value = data.account || ''
+      name.value = data.name || ''
     } catch {
       roles.value = {}
+      userId.value = ''
+      account.value = ''
+      name.value = ''
     }
     loaded.value = true
   }
 
-  onMounted(fetchRoles)
+  /**
+   * Resolve when the roles have been loaded (once per component).
+   * @returns {Promise<void>}
+   */
+  function whenLoaded() {
+    if (!loadedPromise) {
+      loadedPromise = fetchRoles()
+    }
+    return loadedPromise
+  }
+
+  onMounted(whenLoaded)
 
   return {
     roles,
+    userId,
+    account,
+    name,
     loaded,
     isAdmin,
     isManager,
@@ -37,5 +63,6 @@ export function useRoles() {
     isService,
     isAdminOrManager,
     fetchRoles,
+    whenLoaded,
   }
 }

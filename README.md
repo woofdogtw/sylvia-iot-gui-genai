@@ -7,6 +7,8 @@
 
 Micro-frontend applications for the [Sylvia-IoT](https://github.com/woofdogtw/sylvia-iot-core) IoT platform.
 
+Requires Sylvia-IoT core 0.5 or later: the shell logs in with the OAuth2 authorization code flow with PKCE (S256), which core 0.5 requires for every client. Member accounts in the unit Members dialog need core 0.5.2.
+
 > **Note:** This project is also a practice ground for AI-assisted development using [Claude Code](https://claude.ai/claude-code) with a spec-driven workflow powered by [OpenSpec](https://github.com/Fission-AI/OpenSpec).
 
 ## Architecture

@@ -12,14 +12,14 @@ env:
 jobs:
   lint-unit:
     name: Lint and Unit Tests
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: '26'
           cache: 'npm'
       - run: npm ci
       - run: npm run lint
@@ -52,12 +52,12 @@ jobs:
 
   e2e-core:
     name: E2E Tests (Core)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: '26'
           cache: 'npm'
 
       - name: Install system dependencies
@@ -88,7 +88,7 @@ jobs:
         run: timeout 30 bash -c 'until curl -sf http://localhost:9000; do sleep 1; done'
 
       - name: Run E2E tests (core)
-        run: npx playwright test e2e/login.spec.js e2e/navigation.spec.js e2e/about.spec.js e2e/profile.spec.js e2e/unit.spec.js e2e/user.spec.js e2e/client.spec.js e2e/application.spec.js e2e/device.spec.js e2e/device-route.spec.js e2e/network.spec.js e2e/network-route.spec.js e2e/dldata-buffer.spec.js
+        run: npx playwright test e2e/login.spec.js e2e/navigation.spec.js e2e/about.spec.js e2e/profile.spec.js e2e/unit.spec.js e2e/user.spec.js e2e/client.spec.js e2e/application.spec.js e2e/device.spec.js e2e/device-route.spec.js e2e/network.spec.js e2e/network-route.spec.js e2e/dldata-buffer.spec.js e2e/unit-invite.spec.js e2e/telemetry.spec.js e2e/csv.spec.js
         working-directory: packages/shell
 
       - name: Upload test results on failure
@@ -100,12 +100,12 @@ jobs:
 
   e2e-data:
     name: E2E Tests (Data)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: '26'
           cache: 'npm'
 
       - name: Install system dependencies
@@ -148,12 +148,12 @@ jobs:
 
   e2e-router:
     name: E2E Tests (Router)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: '26'
           cache: 'npm'
 
       - name: Install system dependencies

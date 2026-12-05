@@ -6,21 +6,21 @@ on:
       - 'v*'
 
 env:
-  GHR_VER: v0.18.0
+  GHR_VER: v0.18.6
   BIN_DIR: dist
 
 jobs:
   release:
     name: Publish GitHub Release and Docker Image
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: write
       packages: write
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: '26'
           cache: 'npm'
 
       - run: npm ci

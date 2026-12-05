@@ -12,7 +12,7 @@
       />
       <q-space />
       <q-btn flat round icon="refresh" :title="t('core.common.refresh')" @click="refresh" />
-      <q-btn flat round icon="add" :title="t('core.common.add')" @click="openAddDialog" />
+      <q-btn v-if="canManageUnitId(selectedUnit)" flat round icon="add" :title="t('core.common.add')" @click="openAddDialog" />
       <q-btn flat round icon="download" :title="t('core.common.exportCsv')" @click="onExportCsv" />
     </div>
 
@@ -26,10 +26,10 @@
     >
       <template #body-cell-actions="props">
         <q-td :props="props" auto-width>
-          <q-btn flat round dense icon="send" size="sm" :title="t('core.common.sendData')" @click="openSendDialog(props.row)" />
+          <q-btn v-if="canManageUnitId(props.row.unitId)" flat round dense icon="send" size="sm" :title="t('core.common.sendData')" @click="openSendDialog(props.row)" />
           <q-btn flat round dense icon="bar_chart" size="sm" :title="t('core.common.stats')" @click="openStatsDialog(props.row)" />
-          <q-btn flat round dense icon="delete" size="sm" color="negative" @click="openDeleteDialog(props.row)" />
-          <q-btn flat round dense icon="edit" size="sm" @click="openEditDialog(props.row)" />
+          <q-btn v-if="canManageUnitId(props.row.unitId)" flat round dense icon="delete" size="sm" color="negative" @click="openDeleteDialog(props.row)" />
+          <q-btn v-if="canManageUnitId(props.row.unitId)" flat round dense icon="edit" size="sm" @click="openEditDialog(props.row)" />
           <q-btn flat round dense icon="info" size="sm" @click="openDetailDialog(props.row)" />
         </q-td>
       </template>
@@ -49,6 +49,7 @@
             />
             <q-input v-model="addForm.hostUri" :label="t('core.network.hostUri')" :rules="[ruleRequired, ruleHostUri]" dense outlined class="q-mb-sm" />
             <q-input v-model="addForm.name" :label="t('core.network.name')" dense outlined class="q-mb-sm" />
+            <q-select v-model="addForm.format" :options="formatOptions" :label="t('core.common.format')" dense outlined emit-value map-options class="q-mb-sm" />
             <q-input v-if="isAmqp(addForm.hostUri)" v-model="addForm.ttl" :label="t('core.network.ttl')" :rules="[ruleNonNeg]" dense outlined class="q-mb-sm" />
             <q-input v-if="isAmqp(addForm.hostUri)" v-model="addForm.length" :label="t('core.network.length')" :rules="[ruleNonNeg]" dense outlined class="q-mb-sm" />
             <q-input v-model="addForm.info" :label="t('core.network.info')" :rules="[ruleJson]" type="textarea" dense outlined autogrow />
@@ -85,6 +86,7 @@
           <q-form ref="editFormRef" greedy>
             <q-input v-model="editForm.hostUri" :label="t('core.network.hostUri')" :rules="[ruleRequired, ruleHostUri]" dense outlined class="q-mb-sm" />
             <q-input v-model="editForm.name" :label="t('core.network.name')" dense outlined class="q-mb-sm" />
+            <q-select v-model="editForm.format" :options="formatOptions" :label="t('core.common.format')" dense outlined emit-value map-options class="q-mb-sm" />
             <q-input v-if="isAmqp(editForm.hostUri)" v-model="editForm.ttl" :label="t('core.network.ttl')" :rules="[ruleNonNeg]" dense outlined class="q-mb-sm" />
             <q-input v-if="isAmqp(editForm.hostUri)" v-model="editForm.length" :label="t('core.network.length')" :rules="[ruleNonNeg]" dense outlined class="q-mb-sm" />
             <q-input v-model="editForm.password" :label="t('core.common.password')" :rules="hostUriChanged ? [ruleRequired] : []" type="password" dense outlined class="q-mb-sm" />
@@ -157,6 +159,7 @@
             <q-item><q-item-section><q-item-label caption>{{ t('core.network.unitId') }}</q-item-label><q-item-label>{{ detailItem.unitId || t('core.network.publicNetwork') }}</q-item-label></q-item-section></q-item>
             <q-item><q-item-section><q-item-label caption>{{ t('core.network.hostUri') }}</q-item-label><q-item-label>{{ detailItem.hostUri }}</q-item-label></q-item-section></q-item>
             <q-item><q-item-section><q-item-label caption>{{ t('core.network.protocol') }}</q-item-label><q-item-label>{{ extractProtocol(detailItem.hostUri) }}</q-item-label></q-item-section></q-item>
+            <q-item><q-item-section><q-item-label caption>{{ t('core.common.format') }}</q-item-label><q-item-label>{{ t(dataFormatKey(detailItem.format)) }}</q-item-label><q-item-label caption>{{ t('core.network.formatHint') }}</q-item-label></q-item-section></q-item>
             <q-item><q-item-section><q-item-label caption>{{ t('core.network.info') }}</q-item-label><q-item-label style="white-space: pre-wrap">{{ formatJson(detailItem.info) }}</q-item-label></q-item-section></q-item>
             <q-item><q-item-section><q-item-label caption>{{ t('core.common.created') }}</q-item-label><q-item-label>{{ formatTime(detailItem.createdAt) }}</q-item-label></q-item-section></q-item>
             <q-item><q-item-section><q-item-label caption>{{ t('core.common.modified') }}</q-item-label><q-item-label>{{ formatTime(detailItem.modifiedAt) }}</q-item-label></q-item-section></q-item>
@@ -186,18 +189,23 @@ import { useI18n } from 'vue-i18n'
 import { useQuasar, copyToClipboard } from 'quasar'
 import { useListPage } from '../composables/useListPage.js'
 import { useRoles } from '../composables/useRoles.js'
+import { useUnitPermission } from '../composables/useUnitPermission.js'
 import { networkApi, unitApi, deviceApi } from '../api/index.js'
 import {
   validateCode, validateHostUri, validateNonNegativeInt, validateJsonObject, validateHexPayload,
   parseJsonInfo, trimValue, textToHex,
 } from '../utils/validate.js'
-import { exportCsv } from '../utils/csv.js'
-import { showApiError, notifySuccess } from '../utils/notify.js'
-import { formatTime } from '../utils/format.js'
+import { coremgrUrl } from '@sylvia-iot/shared'
+import { exportCsv } from '@sylvia-iot/shared/utils/csv.js'
+import { showApiError, notifySuccess, runDelete } from '../utils/notify.js'
+import { formatTime, dataFormatKey, dataFormatOptions } from '../utils/format.js'
 
 const { t } = useI18n()
+const formatOptions = computed(() => dataFormatOptions(t))
 const $q = useQuasar()
-const { isAdmin, isAdminOrManager } = useRoles()
+const roles = useRoles()
+const { isAdminOrManager } = roles
+const { setUnits, canManageUnitId } = useUnitPermission(roles)
 
 // ── Unit selector ──
 const selectedUnit = ref(null)
@@ -206,8 +214,10 @@ const unitListOptions = ref([])
 
 async function loadUnits() {
   try {
+    await roles.whenLoaded()
     const res = await unitApi.list({ limit: 0 })
     const units = res.data?.data || []
+    setUnits(units)
     unitListOptions.value = units.map((u) => ({ label: u.code, value: u.unitId }))
     if (isAdminOrManager.value) {
       unitOptions.value = [
@@ -225,11 +235,12 @@ async function loadUnits() {
 }
 
 // Add dialog: admin/manager can leave unit empty (public network)
+// Other users: only the units they can manage
 const addUnitOptions = computed(() => {
   if (isAdminOrManager.value) {
     return [{ label: t('core.network.publicNetwork'), value: '' }, ...unitListOptions.value]
   }
-  return unitListOptions.value
+  return unitListOptions.value.filter((o) => canManageUnitId(o.value))
 })
 
 function onUnitChange() {
@@ -243,13 +254,14 @@ const columns = computed(() => [
   { name: 'name', label: t('core.network.name'), field: 'name', align: 'left', sortable: true },
   { name: 'unitId', label: t('core.network.unitId'), field: 'unitDisplay', align: 'left' },
   { name: 'protocol', label: t('core.network.protocol'), field: 'protocol', align: 'left' },
+  { name: 'format', label: t('core.common.format'), field: (row) => t(dataFormatKey(row.format)), align: 'left' },
   { name: 'createdAt', label: t('core.common.created'), field: 'createdAtStr', align: 'left', sortable: true },
   { name: 'actions', label: '', field: 'actions', align: 'right' },
 ])
 
 const visibleColumns = computed(() => {
   const cols = ['code', 'name', 'actions']
-  if ($q.screen.gt.sm) cols.push('unitId', 'protocol', 'createdAt')
+  if ($q.screen.gt.sm) cols.push('unitId', 'protocol', 'format', 'createdAt')
   return cols
 })
 
@@ -290,7 +302,7 @@ function ruleHex(val) { const r = validateHexPayload(val); return r === true ? t
 // ── Add ──
 const showAdd = ref(false)
 const addFormRef = ref(null)
-const addForm = ref({ code: '', unitId: '', hostUri: '', name: '', ttl: '', length: '', info: '' })
+const addForm = ref({ code: '', unitId: '', hostUri: '', name: '', format: 'json', ttl: '', length: '', info: '' })
 const isAddFormValid = ref(false)
 
 async function onAddDialogShow() {
@@ -305,7 +317,7 @@ watch(addForm, async () => {
 }, { deep: true })
 
 function openAddDialog() {
-  addForm.value = { code: '', unitId: selectedUnit.value || '', hostUri: '', name: '', ttl: '', length: '', info: '' }
+  addForm.value = { code: '', unitId: selectedUnit.value || '', hostUri: '', name: '', format: 'json', ttl: '', length: '', info: '' }
   showAdd.value = true
 }
 
@@ -320,6 +332,7 @@ async function submitAdd() {
     if (addForm.value.unitId) data.unitId = addForm.value.unitId
     const name = trimValue(addForm.value.name)
     if (name) data.name = name
+    data.format = addForm.value.format || 'json'
     if (isAmqp(data.hostUri)) {
       if (addForm.value.ttl !== '') data.ttl = Number(addForm.value.ttl)
       if (addForm.value.length !== '') data.length = Number(addForm.value.length)
@@ -346,7 +359,7 @@ function copyPassword() { copyToClipboard(passwordValue.value); notifySuccess(t(
 // ── Edit ──
 const showEdit = ref(false)
 const editFormRef = ref(null)
-const editForm = ref({ hostUri: '', name: '', ttl: '', length: '', password: '', info: '' })
+const editForm = ref({ hostUri: '', name: '', format: 'json', ttl: '', length: '', password: '', info: '' })
 const editingNet = ref(null)
 const isEditFormValid = ref(false)
 
@@ -367,6 +380,7 @@ function openEditDialog(row) {
   editingNet.value = row
   editForm.value = {
     hostUri: row.hostUri || '', name: row.name || '',
+    format: row.format || 'json',
     ttl: row.ttl != null ? String(row.ttl) : '',
     length: row.length != null ? String(row.length) : '',
     password: '',
@@ -384,6 +398,8 @@ async function submitEdit() {
       if (editForm.value.ttl !== '') data.ttl = Number(editForm.value.ttl)
       if (editForm.value.length !== '') data.length = Number(editForm.value.length)
     }
+    // Only send the format when it changed.
+    if (editForm.value.format !== (editingNet.value.format || 'json')) data.format = editForm.value.format
     const pw = editForm.value.password
     if (pw) data.password = pw
     data.info = parseJsonInfo(editForm.value.info)
@@ -470,12 +486,11 @@ const showDelete = ref(false)
 const deleteItem = ref({})
 function openDeleteDialog(row) { deleteItem.value = row; showDelete.value = true }
 async function submitDelete() {
-  try { await networkApi.delete(deleteItem.value.networkId); notifySuccess(t('core.common.deleteSuccess')); showDelete.value = false; refresh() }
-  catch (err) { showApiError(err, t) }
+  await runDelete(() => networkApi.delete(deleteItem.value.networkId), t, () => { showDelete.value = false; refresh() })
 }
 
 async function onExportCsv() {
-  try { await exportCsv('/api/v1/network/list', 'networks.csv', filterParams) }
+  try { await exportCsv(coremgrUrl('/api/v1/network/list'), 'networks.csv', filterParams) }
   catch (err) { showApiError(err, t) }
 }
 

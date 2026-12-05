@@ -47,6 +47,13 @@ export default {
       password: 'Password',
       connected: 'Connected',
       disconnected: 'Disconnected',
+      metric: 'Route metric',
+      metricAuto: 'Auto',
+      metricManual: 'Manual',
+      metricValue: 'Metric',
+      metricHint: 'Smaller metrics are preferred (1 to 4294967295)',
+      metricAutoValue: 'Auto ({metric})',
+      pppoeHint: 'With PPPoE, the address is on the PPP interface, not on this interface.',
     },
     lan: {
       title: 'LAN Configuration',

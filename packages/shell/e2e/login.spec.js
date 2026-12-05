@@ -1,10 +1,11 @@
+import { createHash } from 'node:crypto'
 import { test, expect } from '@playwright/test'
 
 /**
  * Login helper: performs the full OAuth2 login flow.
  */
-async function login(page) {
-  await page.goto('/')
+async function login(page, path = '/') {
+  await page.goto(path)
 
   // Click the Login button in the main content area
   const loginBtn = page.getByRole('main').getByRole('button', { name: /login|登入/i })
@@ -35,6 +36,39 @@ test.describe('OAuth2 Login Flow', () => {
 
     // Should be on home page after auth
     await expect(page).toHaveURL(/.*#\/home/)
+  })
+
+  test('should send a PKCE S256 challenge and the matching verifier', async ({ page }) => {
+    let authorizeUrl = null
+    let tokenBody = null
+    page.on('request', (req) => {
+      const url = req.url()
+      if (!authorizeUrl && /\/auth\/oauth2\/auth\?/.test(url)) authorizeUrl = new URL(url)
+      if (/\/auth\/oauth2\/token$/.test(url) && req.method() === 'POST') tokenBody = req.postData()
+    })
+
+    await login(page)
+    await expect(page).toHaveURL(/.*#\/home/)
+
+    expect(authorizeUrl).not.toBeNull()
+    const challenge = authorizeUrl.searchParams.get('code_challenge')
+    expect(authorizeUrl.searchParams.get('code_challenge_method')).toBe('S256')
+    expect(challenge).toMatch(/^[A-Za-z0-9_-]{43}$/)
+    expect(authorizeUrl.searchParams.get('state')).toMatch(/^[0-9a-f]{32}$/)
+
+    expect(tokenBody).not.toBeNull()
+    const verifier = new URLSearchParams(tokenBody).get('code_verifier')
+    expect(verifier).toMatch(/^[A-Za-z0-9_-]{43}$/)
+    const digest = createHash('sha256').update(verifier).digest('base64url')
+    expect(digest).toBe(challenge)
+
+    // The stored PKCE entry is removed after the exchange.
+    expect(await page.evaluate(() => sessionStorage.getItem('oauth_pkce'))).toBeNull()
+  })
+
+  test('should return to the requested page after login', async ({ page }) => {
+    await login(page, '/#/core/unit')
+    await expect(page).toHaveURL(/.*#\/core\/unit$/)
   })
 
   test('should show header after login', async ({ page }) => {

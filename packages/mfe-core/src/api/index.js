@@ -62,8 +62,33 @@ export const clientApi = {
   },
 }
 
-// Unit API
-export const unitApi = createCrudApi('unit')
+// Unit API — `get` returns `members` (user IDs, accounts and names) since core 0.5.2
+const unitBase = createCrudApi('unit')
+export const unitApi = {
+  ...unitBase,
+  createInvite(unitId, { expiresIn, maxUses } = {}) {
+    const data = {}
+    if (expiresIn !== undefined) data.expiresIn = expiresIn
+    if (maxUses !== undefined) data.maxUses = maxUses
+    return api.post(coremgrUrl(`${BASE}/unit/${unitId}/invite`), { data })
+  },
+  listInvites(unitId) {
+    return api.get(coremgrUrl(`${BASE}/unit/${unitId}/invite/list`))
+  },
+  deleteInvite(unitId, inviteId) {
+    return api.delete(coremgrUrl(`${BASE}/unit/${unitId}/invite/${inviteId}`))
+  },
+  join(code) {
+    return api.post(coremgrUrl(`${BASE}/unit/join`), { data: { code } })
+  },
+  removeMember(unitId, userId) {
+    return api.delete(coremgrUrl(`${BASE}/unit/${unitId}/member/${userId}`))
+  },
+  // Remove the user from the members of all units (units owned by the user are not changed).
+  removeUserFromAllUnits(userId) {
+    return api.delete(coremgrUrl(`${BASE}/unit/member/${userId}`))
+  },
+}
 
 // Application API
 const appBase = createCrudApi('application')
@@ -116,4 +141,24 @@ export const dlDataBufferApi = {
   list: dlBase.list,
   count: dlBase.count,
   delete: dlBase.delete,
+}
+
+/**
+ * URL of the telemetry API: `/telemetry` at the root of the process that serves coremgr (not under
+ * `/coremgr`). `window.config.coremgr.baseUrl` may be relative to the page.
+ * @returns {string}
+ */
+export function telemetryUrl() {
+  const base = new URL(window.config?.coremgr?.baseUrl || '/', window.location.href)
+  return new URL('/telemetry', base).toString()
+}
+
+// Telemetry API (admin only): settings of the process that receives the request
+export const telemetryApi = {
+  get() {
+    return api.get(telemetryUrl())
+  },
+  update(data) {
+    return api.patch(telemetryUrl(), { data })
+  },
 }

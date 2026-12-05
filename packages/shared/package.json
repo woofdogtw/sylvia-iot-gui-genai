@@ -1,6 +1,6 @@
 {
   "name": "@sylvia-iot/shared",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Shared utilities, API clients, and components for Sylvia-IoT GUI",
   "private": true,
   "type": "module",
@@ -13,5 +13,8 @@
     "./utils/*": "./src/utils/*",
     "./plugin-interface": "./src/plugin-interface.js",
     "./i18n": "./src/i18n/index.js"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.4.0"
   }
 }

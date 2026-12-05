@@ -79,11 +79,11 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { api, coremgrUrl } from '@sylvia-iot/shared'
+import { api, coremgrUrl, dataUrl } from '@sylvia-iot/shared'
 import { useListPage } from '../composables/useListPage.js'
 import { useRoles } from '../composables/useRoles.js'
 import { applicationDlDataApi } from '../api/index.js'
-import { exportCsv } from '../utils/csv.js'
+import { exportCsv } from '@sylvia-iot/shared/utils/csv.js'
 import { showApiError } from '../utils/notify.js'
 import { formatTime, hexToText } from '../utils/format.js'
 
@@ -178,7 +178,7 @@ async function onExportCsv() {
     if (filterParams.tfield) params.tfield = filterParams.tfield
     if (filterParams.tstart) params.tstart = filterParams.tstart
     if (filterParams.tend) params.tend = filterParams.tend
-    await exportCsv('/data/api/v1/application-dldata/list', 'application-dldata.csv', params)
+    await exportCsv(dataUrl('/api/v1/application-dldata/list'), 'application-dldata.csv', params)
   } catch (err) { showApiError(err, t) }
 }
 

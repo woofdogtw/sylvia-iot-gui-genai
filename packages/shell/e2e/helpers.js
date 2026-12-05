@@ -4,9 +4,15 @@
 
 /**
  * Login helper: performs the full OAuth2 login flow and waits for the app to be ready.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {object} [options]
+ * @param {string} [options.account] - Defaults to the seeded admin.
+ * @param {string} [options.password]
+ * @param {string} [options.path] - Page to open first (for example a deep link that requires login).
  */
-export async function login(page) {
-  await page.goto('/')
+export async function login(page, { account = 'admin', password = 'admin', path = '/' } = {}) {
+  await page.goto(path)
 
   // Click the Login button in the main content area
   const loginBtn = page.getByRole('main').getByRole('button', { name: /login|登入/i })
@@ -16,8 +22,8 @@ export async function login(page) {
   await page.waitForURL('**/auth/oauth2/login**', { timeout: 10000 })
 
   // Fill credentials and submit
-  await page.fill('input[name="account"]', 'admin')
-  await page.fill('input[name="password"]', 'admin')
+  await page.fill('input[name="account"]', account)
+  await page.fill('input[name="password"]', password)
   await page.click('button[type="submit"]')
 
   // Accept the OAuth2 grant/consent screen
@@ -29,6 +35,52 @@ export async function login(page) {
 
   // Wait for token exchange and navigation to complete
   await page.waitForTimeout(3000)
+}
+
+/**
+ * Call a coremgr API with the logged-in user's access token (test setup and cleanup).
+ *
+ * @param {import('@playwright/test').Page} page - A page that is logged in.
+ * @param {string} method
+ * @param {string} path - Path under the coremgr base URL, for example `/api/v1/user`.
+ * @param {object} [body]
+ * @returns {Promise<{ status: number, body: any }>}
+ */
+export async function coremgrApi(page, method, path, body) {
+  return page.evaluate(async ({ method, path, body }) => {
+    const res = await fetch(`${window.config.coremgr.baseUrl}${path}`, {
+      method,
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem('access_token')}`,
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    })
+    const text = await res.text()
+    let json = null
+    try {
+      json = text ? JSON.parse(text) : null
+    } catch {
+      json = text
+    }
+    return { status: res.status, body: json }
+  }, { method, path, body })
+}
+
+/**
+ * Find a user ID by account (admin only). Returns '' when not found.
+ */
+export async function findUserId(page, account) {
+  const res = await coremgrApi(page, 'GET', `/api/v1/user/list?account=${encodeURIComponent(account)}`)
+  return res.body?.data?.[0]?.userId || ''
+}
+
+/**
+ * Find a unit ID by code. Returns '' when not found.
+ */
+export async function findUnitId(page, code) {
+  const res = await coremgrApi(page, 'GET', `/api/v1/unit/list?contains=${encodeURIComponent(code)}&limit=0`)
+  return (res.body?.data || []).find((u) => u.code === code)?.unitId || ''
 }
 
 /**

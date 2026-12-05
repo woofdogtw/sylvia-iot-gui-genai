@@ -2,7 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change add-data-plugin. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Data Plugin Registration
 
 The data plugin SHALL register with the shell as a builtin plugin under the `data` category.
@@ -65,8 +67,7 @@ All data pages SHALL follow a consistent read-only list layout pattern.
 #### Scenario: CSV export
 
 - **WHEN** user clicks the CSV export button
-- **THEN** the CSV SHALL be fetched from the server using the `format=csv&limit=0` query parameters with Bearer token authentication
-- **AND** on supported browsers (Chromium), the File System Access API (`showSaveFilePicker`) SHALL be used to stream the response directly to disk
+- **THEN** the CSV SHALL be exported with the same shared behavior as the core plugin's CSV export: `format=csv&limit=0` with the current filters, no `undefined`, `null` or empty parameters, the save-file picker opened before the request on Chromium, Service Worker streaming on other browsers in a secure context, and Blob download as the last fallback
 
 #### Scenario: Payload display toggle
 
@@ -170,7 +171,8 @@ The operation data page SHALL display system operation logs accessible to all au
 #### Scenario: Table columns
 
 - **WHEN** user views the operation data page
-- **THEN** the table SHALL display columns: Request Time, Latency (ms), Status, Method, Path
+- **THEN** the table SHALL display columns: Request Time, Latency (ms), Status, Method, Path, Error Code
+- **AND** Error Code SHALL show `errCode` for failed operations and be empty otherwise, and SHALL hide on smaller screens
 - **AND** data SHALL be fetched from `GET /data/api/v1/coremgr-opdata/list`
 - **AND** count SHALL be fetched from `GET /data/api/v1/coremgr-opdata/count`
 - **AND** default sort SHALL be `req:desc`
@@ -190,4 +192,3 @@ The data plugin SHALL provide translations for all UI text in en-US and zh-TW.
 - **THEN** i18n messages SHALL be registered under the `data` namespace
 - **AND** translations SHALL cover: menu items, table column headers, dialog labels, filter labels, status labels
 - **AND** en-US and zh-TW translations SHALL be provided
-

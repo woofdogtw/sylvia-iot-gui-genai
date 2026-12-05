@@ -1,5 +1,68 @@
 # CHANGELOG
 
+## 0.1.3 - 2026-12-05
+
+Requires Sylvia-IoT core 0.5 or later. External plugins (`window.sylviaShell.httpClient`, import-mapped `vue` and `quasar`) are not affected.
+
+### Added
+
+- **PKCE login**: Log in with OAuth2 PKCE (S256), which core 0.5 requires for every client.
+  - **shared**: Add `createPkcePair()` and `createState()`. SHA-256 falls back to `@noble/hashes` when Web Crypto is not available (plain HTTP on a LAN IP).
+  - **shell**:
+    - Send `code_challenge` with the authorization request and `code_verifier` with the token request.
+    - Show errors of the authorization server (`?error=`) with a "Log in again" button.
+    - Return to the requested page after login (for example, a unit join link).
+- **Unit invitations and members**: Unit owners invite users with invitation codes or join links, and members can see each other and leave units.
+  - **shared**: Add the labels of `err_broker_not_unit_owner` and `err_broker_invite_invalid`.
+  - **mfe-core**:
+    - Add the Members dialog with accounts and names from `members` of `GET /unit/{unitId}` (core 0.5.2; user IDs otherwise), removing members and leaving units, and the Members field in the edit dialog of administrators and managers.
+    - Add the Invitations dialog to create (expiry and max uses; the one-time code and join link with copy buttons), list and revoke invitations.
+    - Add the Join Unit page (`#/core/unit-join#code=...`), which joins only after the user confirms.
+- **Message format**: Applications and networks have a message format (`json` or `protobuf`).
+  - **mfe-core**: Add the Format field to the add and edit dialogs, the list and the detail of applications and networks.
+- **User verification**: Show and verify unverified users.
+  - **mfe-core**: Add the verification status, "Mark as verified" (administrators), the owned-units warning and Retry when deleting a user, and "Remove from all units".
+- **Telemetry settings**: Administrators change the log filter, the sampling ratios and the propagation of the process that serves coremgr.
+  - **mfe-core**: Add the Telemetry page (administrators only).
+- **Operation error codes**: Show error codes of failed operations.
+  - **mfe-data**: Add the Error Code column to the operation data page.
+- **WAN route metric**: Show and set the route metric of WAN interfaces.
+  - **mfe-router**: Show the metric on WAN cards and set it automatically or manually in the edit dialog.
+
+### Changed
+
+- **Unit permissions**: Members who are not the unit owner see unit resources read-only.
+  - **mfe-core**: Hide the add, edit, delete and send-data actions of units that the user cannot manage.
+- **Deleting missing items**: Deleting an item that no longer exists (404) refreshes the list instead of showing an error.
+  - **mfe-core**: Apply to all core management pages.
+- **PPPoE WAN status**: PPPoE WAN interfaces are not shown as disconnected, because their address is on the PPP interface.
+  - **mfe-router**: Show a neutral PPPoE status with a hint, and trim the PPPoE user name.
+- **WAN status refresh**: Addresses that DHCP or PPPoE assign some time after a save appear without pressing Refresh.
+  - **mfe-router**: Refresh the WAN page every 5 seconds in the background, like the Dashboard and WWAN pages.
+- **CSV export**: One shared export for core and data pages, which streams large files to disk.
+  - **shared**: Add `exportCsv()`. Chromium opens the save-file picker before the request and keeps no partial file on errors; Firefox and Safari stream through the browser's download manager with a Service Worker; other cases use a Blob download. An expired access token is refreshed first.
+  - **shell**: Add the Service Worker `csv-download-sw.js` and provide fresh access tokens to downloads.
+  - **mfe-core**, **mfe-data**: Use the shared export instead of their own copies.
+- **Build**: `@quasar/app-vite` 3 (Vite 8 with Rolldown).
+  - **shell**: Explicit directory aliases, `build.rolldownOptions`, `esbuild` as a direct devDependency, the `define*` wrappers from `#q-app` instead of the deprecated `quasar/wrappers`, and build-time values from `import.meta.env` (`build.defineEnv`).
+- **Dependencies**: Upgrade to the latest stable versions.
+  - **engines**: Minimum Node.js requirement updated from `>= 22.0.0` to `>= 24.15.0`.
+  - Runtime: `@quasar/extras` ^1.17.0→^2.1.0, `axios` ^1.13.6→^1.22.0, `pinia` ^3.0.4→^4.1.0, `quasar` ^2.18.7→^2.36.0, `vue` ^3.5.30→^3.5.47, `vue-i18n` ^11.3.0→^11.4.25, `vue-router` ^5.0.4→^5.6.1; new `@noble/hashes` ^2.4.0.
+  - Development: `@playwright/test` ^1.58.2→^1.65.2, `@quasar/app-vite` ^2.5.2→^3.10.4, `@vitejs/plugin-vue` ^6.0.5→^6.1.1, `@vitest/coverage-v8` ^4.1.0→^5.1.2, `@vue/test-utils` ^2.4.6→^2.6.0, `eslint` ^10.0.3→^10.16.0, `eslint-plugin-vue` ^10.8.0→^10.13.0, `jsdom` ^29.0.1→^31.0.1, `vitest` ^4.1.0→^5.1.2.
+  - `overrides` for `glob` and `editorconfig` of `js-beautify`, so that `npm audit` reports no vulnerabilities.
+- **CI**: `ubuntu-26.04`, Node.js 26, `actions/checkout` v6→v7, `actions/setup-node` v6→v7 and `ghr` v0.18.0→v0.18.6. The OAuth2 client patch script uses PKCE, and E2E tests cover PKCE login, unit invitations and members, user verification, telemetry and CSV downloads.
+- **Docker**: nginx base image updated from `1.29.6-alpine-slim` to `1.30.8-alpine-slim`.
+
+### Fixed
+
+- **CSV export**: Exports were incomplete or used wrong URLs.
+  - **mfe-core**: Exports had only the first 100 rows (no `limit=0`).
+  - **mfe-core**, **mfe-data**: Empty filters were sent as `undefined` (for example, `unit=undefined`).
+  - **mfe-data**: Exports used the coremgr base URL instead of the data service URL.
+- **Login and routing**:
+  - **shell**: A callback without `state` passed the OAuth2 state check.
+  - **shell**: Reloading or directly opening a role-restricted page (for example User or Client) went to the home page before the roles of the user were loaded.
+
 ## 0.1.2 - 2026-03-21
 
 ### Changed

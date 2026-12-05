@@ -47,6 +47,13 @@ export default {
       password: '密碼',
       connected: '已連線',
       disconnected: '未連線',
+      metric: '路由 metric',
+      metricAuto: '自動',
+      metricManual: '手動',
+      metricValue: 'Metric',
+      metricHint: '數值越小越優先（1 到 4294967295）',
+      metricAutoValue: '自動（{metric}）',
+      pppoeHint: '使用 PPPoE 時，IP 位址在 PPP 介面上，而不是在此介面上。',
     },
     lan: {
       title: 'LAN 設定',

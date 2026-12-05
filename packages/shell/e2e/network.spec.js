@@ -61,6 +61,8 @@ test.describe('Network Management Page', () => {
 
     await waitForTableLoad(page)
     await expect(page.locator('.q-table tbody')).toContainText('e2enet1')
+    // Format column: JSON by default (core 0.5)
+    await expect(page.locator('.q-table tbody tr', { hasText: 'e2enet1' })).toContainText('JSON')
   })
 
   test('should open detail dialog', async ({ page }) => {

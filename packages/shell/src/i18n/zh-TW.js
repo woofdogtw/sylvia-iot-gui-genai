@@ -22,6 +22,11 @@ export default {
     profilePassword: '密碼',
     profileInfo: '資訊（JSON）',
     profileInfoInvalid: '必須是有效的 JSON 物件',
+    authenticating: '驗證中...',
+    loginFailed: '登入失敗',
+    loginAgain: '重新登入',
+    noCode: '未收到授權碼',
+    invalidState: '登入請求與目前的瀏覽器工作階段不符，請重新登入。',
   },
   welcome: {
     title: '歡迎使用 Sylvia-IoT',

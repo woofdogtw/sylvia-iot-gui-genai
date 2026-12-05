@@ -39,6 +39,19 @@ export function isNonEmpty(val, t) {
   return (typeof val === 'string' && val.trim().length > 0) || t('router.validate.required')
 }
 
+/** Maximum route metric (u32). */
+export const MAX_METRIC = 4294967295
+
+/**
+ * A route metric: an integer from 1 to 4294967295 (the input value may be a string).
+ */
+export function isValidMetric(val, t) {
+  const s = String(val ?? '').trim()
+  const n = Number(s)
+  return (/^\d+$/.test(s) && n >= 1 && n <= MAX_METRIC) ||
+    t('router.validate.outOfRange', { min: 1, max: MAX_METRIC })
+}
+
 export function isMinLength(min) {
   return (val, t) => (typeof val === 'string' && val.length >= min) || t('router.validate.minLength', { min })
 }

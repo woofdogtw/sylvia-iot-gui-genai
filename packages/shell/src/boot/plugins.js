@@ -1,4 +1,4 @@
-import { boot } from 'quasar/wrappers'
+import { defineBoot } from '#q-app'
 import { usePluginStore } from 'stores/plugin-store.js'
 import mfeCore from '@sylvia-iot/mfe-core'
 import mfeData from '@sylvia-iot/mfe-data'
@@ -70,7 +70,7 @@ export async function loadExternalPlugins() {
   return plugins
 }
 
-export default boot(async ({ store, router }) => {
+export default defineBoot(async ({ store, router }) => {
   const pluginStore = usePluginStore(store)
 
   // Register builtin plugins

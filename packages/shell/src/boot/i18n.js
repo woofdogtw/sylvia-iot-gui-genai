@@ -1,4 +1,4 @@
-import { boot } from 'quasar/wrappers'
+import { defineBoot } from '#q-app'
 import { createI18n } from 'vue-i18n'
 import messages from 'src/i18n/index.js'
 import { detectBrowserLocale } from 'stores/app-store.js'
@@ -10,7 +10,7 @@ const i18n = createI18n({
   legacy: false,
 })
 
-export default boot(({ app }) => {
+export default defineBoot(({ app }) => {
   app.use(i18n)
 })
 

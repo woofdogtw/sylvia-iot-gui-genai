@@ -22,6 +22,11 @@ export default {
     profilePassword: 'Password',
     profileInfo: 'Info (JSON)',
     profileInfoInvalid: 'Must be a valid JSON object',
+    authenticating: 'Authenticating...',
+    loginFailed: 'Login failed',
+    loginAgain: 'Log in again',
+    noCode: 'No authorization code received',
+    invalidState: 'The login request does not match this browser session. Please log in again.',
   },
   welcome: {
     title: 'Welcome to Sylvia-IoT',

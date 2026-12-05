@@ -1,6 +1,7 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
-import { useAuthStore } from 'stores/auth-store.js'
+import { useAuthStore, PKCE_STORAGE_KEY } from 'stores/auth-store.js'
+import { createCodeChallenge } from '@sylvia-iot/shared/utils/pkce.js'
 import axios from 'axios'
 
 vi.mock('axios')
@@ -39,30 +40,56 @@ describe('authStore', () => {
   })
 
   describe('login()', () => {
-    it('should save state to sessionStorage and redirect', () => {
-      const hrefSetter = vi.fn()
-      Object.defineProperty(window, 'location', {
-        value: { href: '' },
-        writable: true,
-      })
+    let originalLocation
+    let redirectedTo
 
-      // Use a spy on the setter
-      const originalLocation = window.location
+    beforeEach(() => {
+      redirectedTo = ''
+      originalLocation = window.location
       delete window.location
-      window.location = { set href(val) { hrefSetter(val) }, get href() { return '' } }
+      window.location = { set href(val) { redirectedTo = val }, get href() { return '' } }
+    })
 
-      store.login()
-
-      expect(sessionStorage.getItem('oauth_state')).toBeTruthy()
-
-      // Restore
+    afterEach(() => {
       window.location = originalLocation
+    })
+
+    it('should store state and verifier and redirect with a PKCE S256 challenge', async () => {
+      await store.login()
+
+      const saved = JSON.parse(sessionStorage.getItem(PKCE_STORAGE_KEY))
+      expect(saved.state).toMatch(/^[0-9a-f]{32}$/)
+      expect(saved.verifier).toMatch(/^[A-Za-z0-9_-]{43}$/)
+      expect(sessionStorage.getItem('oauth_state')).toBeNull()
+
+      const url = new URL(redirectedTo)
+      expect(`${url.origin}${url.pathname}`).toBe('http://localhost:1080/auth/oauth2/auth')
+      expect(url.searchParams.get('response_type')).toBe('code')
+      expect(url.searchParams.get('client_id')).toBe('public')
+      expect(url.searchParams.get('redirect_uri')).toBe('http://localhost:9000/#/auth/callback')
+      expect(url.searchParams.get('state')).toBe(saved.state)
+      expect(url.searchParams.get('code_challenge_method')).toBe('S256')
+      expect(url.searchParams.get('code_challenge')).toBe(await createCodeChallenge(saved.verifier))
+      expect(url.searchParams.has('scope')).toBe(false)
+    })
+
+    it('should generate a new state and verifier for every login', async () => {
+      await store.login()
+      const first = JSON.parse(sessionStorage.getItem(PKCE_STORAGE_KEY))
+      await store.login()
+      const second = JSON.parse(sessionStorage.getItem(PKCE_STORAGE_KEY))
+      expect(second.state).not.toBe(first.state)
+      expect(second.verifier).not.toBe(first.verifier)
     })
   })
 
   describe('handleCallback()', () => {
-    it('should exchange code for tokens', async () => {
-      sessionStorage.setItem('oauth_state', 'test-state')
+    function savePending(state = 'test-state', verifier = 'test-verifier') {
+      sessionStorage.setItem(PKCE_STORAGE_KEY, JSON.stringify({ state, verifier }))
+    }
+
+    it('should exchange code for tokens with the stored verifier', async () => {
+      savePending()
 
       axios.post.mockResolvedValueOnce({
         data: {
@@ -77,19 +104,58 @@ describe('authStore', () => {
 
       await store.handleCallback('auth-code', 'test-state')
 
+      const [url, body] = axios.post.mock.calls[0]
+      expect(url).toBe('http://localhost:1080/auth/oauth2/token')
+      expect(body.get('grant_type')).toBe('authorization_code')
+      expect(body.get('code')).toBe('auth-code')
+      expect(body.get('redirect_uri')).toBe('http://localhost:9000/#/auth/callback')
+      expect(body.get('client_id')).toBe('public')
+      expect(body.get('code_verifier')).toBe('test-verifier')
+
       expect(store.accessToken).toBe('new-access')
       expect(store.refreshToken).toBe('new-refresh')
       expect(store.isAuthenticated).toBe(true)
       expect(store.user).toEqual({ account: 'admin' })
       expect(localStorage.getItem('access_token')).toBe('new-access')
+      expect(sessionStorage.getItem(PKCE_STORAGE_KEY)).toBeNull()
     })
 
-    it('should reject invalid state', async () => {
-      sessionStorage.setItem('oauth_state', 'valid-state')
+    it('should reject a wrong state without calling the token API', async () => {
+      savePending('valid-state')
 
       await expect(
         store.handleCallback('auth-code', 'wrong-state'),
       ).rejects.toThrow('Invalid OAuth state')
+      expect(axios.post).not.toHaveBeenCalled()
+      expect(sessionStorage.getItem(PKCE_STORAGE_KEY)).toBeNull()
+    })
+
+    it('should reject a missing state', async () => {
+      savePending('valid-state')
+
+      await expect(store.handleCallback('auth-code', null)).rejects.toThrow('Invalid OAuth state')
+      expect(axios.post).not.toHaveBeenCalled()
+    })
+
+    it('should reject when no login is pending', async () => {
+      await expect(store.handleCallback('auth-code', 'any')).rejects.toThrow('Invalid OAuth state')
+      expect(axios.post).not.toHaveBeenCalled()
+    })
+
+    it('should reject a corrupted pending entry', async () => {
+      sessionStorage.setItem(PKCE_STORAGE_KEY, '{not json')
+
+      await expect(store.handleCallback('auth-code', 'any')).rejects.toThrow('Invalid OAuth state')
+      expect(sessionStorage.getItem(PKCE_STORAGE_KEY)).toBeNull()
+    })
+
+    it('should remove the pending entry when the token exchange fails', async () => {
+      savePending()
+      axios.post.mockRejectedValueOnce({ response: { status: 400, data: { error: 'invalid_request' } } })
+
+      await expect(store.handleCallback('auth-code', 'test-state')).rejects.toBeTruthy()
+      expect(sessionStorage.getItem(PKCE_STORAGE_KEY)).toBeNull()
+      expect(store.isAuthenticated).toBe(false)
     })
   })
 
