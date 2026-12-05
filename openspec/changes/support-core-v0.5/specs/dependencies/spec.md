@@ -1,8 +1,13 @@
 ## MODIFIED Requirements
 
 ### Requirement: Runtime dependencies at stable major versions
-The shell application SHALL use the latest stable major versions of its core runtime dependencies at the time of the upgrade: pinia `^4.1.0`, vue-router `^5.6.1`, vue-i18n `^11.4.25`, quasar `^2.36.0`, `@quasar/extras` `^2.1.0`, and the build tool `@quasar/app-vite` `^3.10.4` (Vite 8 with Rolldown). The SHA-256 fallback for PKCE SHALL use `@noble/hashes` (latest stable). The minimum Node.js version SHALL be `>= 24.15.0`.
-All existing user-facing behaviors — authentication, routing, i18n, plugin loading — SHALL remain unchanged after the upgrade, except for the changes described in other capabilities.
+The shell application SHALL use the latest stable major versions of its core runtime dependencies at the time of the upgrade. All existing user-facing behaviors (authentication, routing, i18n, plugin loading) SHALL remain unchanged after the upgrade, except for the changes described in other capabilities.
+
+#### Scenario: Declared dependency versions
+- **WHEN** the workspace `package.json` files are inspected
+- **THEN** the shell SHALL depend on pinia `^4.1.0`, vue-router `^5.6.1`, vue-i18n `^11.4.25`, quasar `^2.36.0`, `@quasar/extras` `^2.1.0` and the build tool `@quasar/app-vite` `^3.10.4` (Vite 8 with Rolldown)
+- **AND** the SHA-256 fallback for PKCE SHALL use `@noble/hashes` (latest stable)
+- **AND** the minimum Node.js version (`engines.node`) SHALL be `>= 24.15.0`
 
 #### Scenario: Application loads with upgraded dependencies
 - **WHEN** the shell SPA is built and served
@@ -39,7 +44,12 @@ The shell build SHALL work with `@quasar/app-vite` 3 and Vite 8 without relying 
 
 #### Scenario: Non-deprecated Quasar wrappers
 - **WHEN** boot files, the router, the store or `quasar.config.js` use Quasar wrapper functions
-- **THEN** they SHALL import them from `#q-app/wrappers`, not from the deprecated `quasar/wrappers`
+- **THEN** they SHALL import the `define*` functions (`defineBoot`, `defineRouter`, `defineStore`, `defineConfig`) from `#q-app`, not the deprecated functions from `quasar/wrappers`
+
+#### Scenario: Build-time values reach the app
+- **WHEN** the app reads values injected at build time (frontend name and version, router mode and base)
+- **THEN** `quasar.config.js` SHALL define them with `build.defineEnv` (or Quasar's built-in `QUASAR_*` values) and the code SHALL read them from `import.meta.env`, not `process.env`
+- **AND** the About page SHALL show the frontend name and version in the production build
 
 ### Requirement: No known vulnerabilities in installed dependencies
 `npm audit` SHALL report no known vulnerabilities after `npm ci`. When an upstream package pins a vulnerable version of a dependency that it only uses in code the project never runs, an `overrides` entry in the root `package.json` MAY force the fixed version, as long as lint, unit tests and the build still pass.

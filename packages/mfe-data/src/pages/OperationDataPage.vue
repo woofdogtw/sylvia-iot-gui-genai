@@ -78,7 +78,8 @@ import { useI18n } from 'vue-i18n'
 import { useListPage } from '../composables/useListPage.js'
 import { useRoles } from '../composables/useRoles.js'
 import { coremgrOpDataApi } from '../api/index.js'
-import { exportCsv } from '../utils/csv.js'
+import { dataUrl } from '@sylvia-iot/shared'
+import { exportCsv } from '@sylvia-iot/shared/utils/csv.js'
 import { showApiError } from '../utils/notify.js'
 import { formatTime } from '../utils/format.js'
 
@@ -107,6 +108,8 @@ const columns = computed(() => [
   { name: 'status', label: t('data.common.status'), field: 'status', align: 'left' },
   { name: 'method', label: t('data.operation.method'), field: 'method', align: 'left' },
   { name: 'path', label: t('data.operation.path'), field: 'path', align: 'left' },
+  // Empty for successful operations; hidden on small screens.
+  { name: 'errCode', label: t('data.operation.errCode'), field: (row) => row.errCode || '', align: 'left', classes: 'gt-sm', headerClasses: 'gt-sm' },
   { name: 'actions', label: '', field: 'actions', align: 'right' },
 ])
 
@@ -139,7 +142,7 @@ async function onExportCsv() {
     if (filterParams.tfield) params.tfield = filterParams.tfield
     if (filterParams.tstart) params.tstart = filterParams.tstart
     if (filterParams.tend) params.tend = filterParams.tend
-    await exportCsv('/data/api/v1/coremgr-opdata/list', 'coremgr-opdata.csv', params)
+    await exportCsv(dataUrl('/api/v1/coremgr-opdata/list'), 'coremgr-opdata.csv', params)
   } catch (err) { showApiError(err, t) }
 }
 

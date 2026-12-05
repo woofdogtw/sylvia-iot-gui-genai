@@ -48,6 +48,11 @@ The shell SHALL integrate with Sylvia-IoT OAuth2 authentication using the author
 - **THEN** after a successful callback the shell SHALL navigate to the originally requested route (including its hash) instead of the home page
 - **AND** only internal paths starting with `/` SHALL be accepted as the return target
 
+#### Scenario: Reload a role-restricted page
+- **WHEN** a logged-in user reloads or directly opens a route that requires roles (for example Telemetry, User or Client)
+- **THEN** the router guard SHALL wait until the stored session is restored (user and roles loaded) before checking the roles
+- **AND** the user SHALL stay on the page when they have a required role, and be sent home otherwise
+
 #### Scenario: Authenticated user sees user info
 
 - **WHEN** user is authenticated with valid tokens

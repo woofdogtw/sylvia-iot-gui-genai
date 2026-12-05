@@ -56,6 +56,13 @@ test.describe('Application Management Page', () => {
     // Fill Host URI
     await dialog.locator('.q-field').filter({ hasText: /Host URI/ }).locator('input').fill('amqp://localhost')
 
+    // Data format (core 0.5): JSON by default, choose Protocol Buffers
+    const formatField = dialog.locator('.q-field').filter({ hasText: /Format|格式/ })
+    await expect(formatField).toContainText('JSON')
+    await formatField.click()
+    await page.locator('.q-menu .q-item').filter({ hasText: 'Protocol Buffers' }).click()
+    await page.waitForTimeout(300)
+
     await clickDialogOk(page)
 
     // Password display dialog may appear after create
@@ -67,6 +74,8 @@ test.describe('Application Management Page', () => {
 
     await waitForTableLoad(page)
     await expect(page.locator('.q-table tbody')).toContainText('e2eapp1')
+    // Format column
+    await expect(page.locator('.q-table tbody tr', { hasText: 'e2eapp1' })).toContainText('Protocol Buffers')
   })
 
   test('should open detail dialog', async ({ page }) => {
@@ -80,6 +89,7 @@ test.describe('Application Management Page', () => {
 
     await expect(page.locator('.q-dialog .text-h6')).toContainText(/Detail|詳細/)
     await expect(page.locator('.q-dialog')).toContainText('e2eapp1')
+    await expect(page.locator('.q-dialog')).toContainText('Protocol Buffers')
     await clickDialogClose(page)
   })
 

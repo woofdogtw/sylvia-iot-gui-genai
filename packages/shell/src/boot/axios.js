@@ -1,5 +1,6 @@
-import { boot } from 'quasar/wrappers'
+import { defineBoot } from '#q-app'
 import { api } from '@sylvia-iot/shared'
+import { setAccessTokenProvider } from '@sylvia-iot/shared/utils/auth-token.js'
 import { useAuthStore } from 'stores/auth-store.js'
 
 /**
@@ -10,7 +11,7 @@ function isAuthEndpoint(url) {
   return url.includes('/oauth2') || url.includes('/api/v1/auth')
 }
 
-export default boot(({ store, router }) => {
+export default defineBoot(({ store, router }) => {
   const authStore = useAuthStore(store)
 
   // Restore user info from existing tokens on app start
@@ -53,6 +54,14 @@ export default boot(({ store, router }) => {
       return Promise.reject(error)
     },
   )
+
+  // Token for requests outside axios (CSV downloads): refresh an expired token first.
+  setAccessTokenProvider(async ({ forceRefresh }) => {
+    if (forceRefresh || (authStore.refreshToken && Date.now() >= authStore.tokenExpiresAt)) {
+      await authStore.refreshAccessToken()
+    }
+    return authStore.accessToken
+  })
 
   // Expose the configured HTTP client for external plugins
   window.sylviaShell = { httpClient: api }

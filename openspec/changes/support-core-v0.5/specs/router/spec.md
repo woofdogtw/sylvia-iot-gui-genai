@@ -1,7 +1,23 @@
 ## MODIFIED Requirements
 
 ### Requirement: WAN Configuration Page
-The WAN page SHALL display all WAN interfaces from `GET /router/api/v1/net/wan` as cards, each showing the interface ID, current configuration type (disable/ethernet/pppoe), the route metric, and active IPv4 connection info (address, gateway, DNS). Each card SHALL have an edit button that opens a configuration form. The form SHALL support switching between disable, ethernet (static or DHCP), and PPPoE modes with appropriate fields, and a route metric that is either automatic or set manually. When the type is PPPoE, both username and password fields SHALL be required (non-empty), and the username SHALL be trimmed before sending. Saving SHALL call `PUT /router/api/v1/net/wan/{wanId}`.
+The WAN page SHALL display all WAN interfaces from `GET /router/api/v1/net/wan` as cards and let the user edit each interface's configuration and route metric. Saving SHALL call `PUT /router/api/v1/net/wan/{wanId}`.
+
+#### Scenario: WAN card contents
+- **WHEN** the WAN page shows an interface
+- **THEN** its card shows the interface ID, the configuration type (disable/ethernet/pppoe), the route metric and the active IPv4 connection info (address, gateway, DNS)
+- **AND** the card has an edit button that opens the configuration form
+
+#### Scenario: Edit form modes
+- **WHEN** the user opens the configuration form
+- **THEN** the form supports switching between disable, ethernet (static or DHCP) and PPPoE, showing the fields of the selected mode
+- **AND** the route metric is either automatic or set manually
+
+#### Scenario: Background refresh
+- **WHEN** the WAN page is open
+- **THEN** it reloads the WAN list every 5 seconds without a loading spinner, so connection info that changes some time after a save (for example a DHCP or PPPoE address) appears without pressing Refresh
+- **AND** a failed background refresh keeps the current cards and shows no error; the next refresh retries
+- **AND** the refresh stops when the user leaves the page
 
 #### Scenario: Display multiple WAN interfaces
 - **WHEN** the router has wan1 (ethernet/static) and wan2 (pppoe)
@@ -28,6 +44,7 @@ The WAN page SHALL display all WAN interfaces from `GET /router/api/v1/net/wan` 
 #### Scenario: PPPoE fields required
 - **WHEN** the user selects PPPoE type and leaves username or password empty
 - **THEN** an inline error is shown and the Save button is disabled until both fields are non-empty
+- **AND** the username is trimmed before it is sent
 
 #### Scenario: Manual route metric
 - **WHEN** the user selects the manual metric mode and enters an integer from 1 to 4294967295

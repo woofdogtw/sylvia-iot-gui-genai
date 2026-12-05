@@ -53,8 +53,8 @@ import { api } from '@sylvia-iot/shared'
 
 const { t } = useI18n()
 
-const appName = process.env.VITE_APP_NAME
-const appVersion = process.env.VITE_APP_VERSION
+const appName = import.meta.env.VITE_APP_NAME
+const appVersion = import.meta.env.VITE_APP_VERSION
 
 const serviceName = ref('')
 const serviceVersion = ref('')

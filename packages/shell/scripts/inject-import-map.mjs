@@ -13,7 +13,7 @@
  *    `import { ref } from 'vue'` and `import { Dark } from 'quasar'` natively.
  *
  * The import map must appear before any <script type="module"> tag per the HTML spec.
- * vue is marked as external in the Rollup build, so the shell bundle itself also
+ * vue is marked as external in the Vite (Rolldown) build, so the shell bundle itself also
  * resolves 'vue' via the import map at runtime — guaranteeing a single vue instance.
  */
 import { readFileSync, writeFileSync, copyFileSync } from 'node:fs'

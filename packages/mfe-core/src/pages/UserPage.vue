@@ -50,6 +50,12 @@
           {{ formatRoles(props.row.roles) }}
         </q-td>
       </template>
+      <template #body-cell-status="props">
+        <q-td :props="props" data-testid="user-status">
+          <q-badge v-if="props.row.verifiedAt" color="positive" :label="t('core.user.verified')" />
+          <q-badge v-else color="warning" text-color="black" :label="formatUnverified(props.row)" />
+        </q-td>
+      </template>
       <template #body-cell-actions="props">
         <q-td :props="props" auto-width>
           <q-btn
@@ -165,6 +171,13 @@
               v-model="editForm.disabled"
               :label="t('core.user.disable')"
             />
+            <!-- Verification: admin only, for unverified users (it cannot be undone) -->
+            <q-toggle
+              v-if="isAdmin && editingUser && !editingUser.verifiedAt"
+              v-model="editForm.markVerified"
+              :label="t('core.user.markVerified')"
+              data-testid="user-mark-verified"
+            />
           </q-form>
         </q-card-section>
         <q-card-actions align="right">
@@ -200,6 +213,18 @@
                 <q-item-label>{{ formatRoles(detailItem.roles) }}</q-item-label>
               </q-item-section>
             </q-item>
+            <q-item data-testid="user-detail-verification">
+              <q-item-section>
+                <q-item-label caption>{{ t('core.user.status') }}</q-item-label>
+                <q-item-label v-if="detailItem.verifiedAt">
+                  {{ t('core.user.verifiedAt', { time: formatTime(detailItem.verifiedAt) }) }}
+                </q-item-label>
+                <template v-else>
+                  <q-item-label>{{ formatUnverified(detailItem) }}</q-item-label>
+                  <q-item-label caption>{{ t('core.user.unverifiedNote') }}</q-item-label>
+                </template>
+              </q-item-section>
+            </q-item>
             <q-item>
               <q-item-section>
                 <q-item-label caption>{{ t('core.user.disable') }}</q-item-label>
@@ -227,6 +252,12 @@
           </q-list>
         </q-card-section>
         <q-card-actions align="right">
+          <q-btn
+            v-if="isAdminOrManager" flat color="negative" icon="group_remove"
+            :label="t('core.user.removeFromAllUnits')" data-testid="user-remove-from-units"
+            @click="confirmRemoveFromAllUnits(detailItem)"
+          />
+          <q-space />
           <q-btn flat :label="t('core.common.close')" @click="showDetail = false" />
         </q-card-actions>
       </q-card>
@@ -239,11 +270,21 @@
           <div class="text-h6">{{ t('core.common.confirm') }}</div>
         </q-card-section>
         <q-card-section>
-          {{ t('core.common.deleteConfirm', { name: deleteItem.account }) }}
+          <div>{{ t('core.common.deleteConfirm', { name: deleteItem.account }) }}</div>
+          <div class="text-negative q-mt-sm" data-testid="user-delete-warn">{{ t('core.user.deleteWarn') }}</div>
+          <q-banner v-if="deleteError" dense rounded class="bg-red-1 text-negative q-mt-md" data-testid="user-delete-error">
+            <div class="text-weight-medium">{{ deleteError.title }}</div>
+            <div>{{ deleteError.message }}</div>
+            <div class="text-caption q-mt-xs">{{ t('core.user.deleteRetryHint') }}</div>
+          </q-banner>
         </q-card-section>
         <q-card-actions align="right">
           <q-btn flat :label="t('core.common.cancel')" @click="showDelete = false" />
-          <q-btn flat color="negative" :label="t('core.common.delete')" @click="submitDelete" />
+          <q-btn
+            flat color="negative" :loading="deleting"
+            :label="deleteError ? t('core.user.retry') : t('core.common.delete')"
+            data-testid="user-delete-submit" @click="submitDelete"
+          />
         </q-card-actions>
       </q-card>
     </q-dialog>
@@ -256,10 +297,11 @@ import { useI18n } from 'vue-i18n'
 import { useQuasar } from 'quasar'
 import { useListPage } from '../composables/useListPage.js'
 import { useRoles } from '../composables/useRoles.js'
-import { userApi } from '../api/index.js'
+import { userApi, unitApi } from '../api/index.js'
 import { validateCode, validateJsonObject, parseJsonInfo, trimValue } from '../utils/validate.js'
-import { exportCsv } from '../utils/csv.js'
-import { showApiError, notifySuccess } from '../utils/notify.js'
+import { coremgrUrl } from '@sylvia-iot/shared'
+import { exportCsv } from '@sylvia-iot/shared/utils/csv.js'
+import { showApiError, describeApiError, notifySuccess, notifyInfo } from '../utils/notify.js'
 import { formatTime } from '../utils/format.js'
 
 const { t } = useI18n()
@@ -270,13 +312,14 @@ const columns = computed(() => [
   { name: 'account', label: t('core.user.account'), field: 'account', align: 'left', sortable: true },
   { name: 'name', label: t('core.user.name'), field: 'name', align: 'left', sortable: true },
   { name: 'roles', label: t('core.user.roles'), field: 'roles', align: 'left' },
+  { name: 'status', label: t('core.user.status'), field: 'verifiedAt', align: 'left' },
   { name: 'createdAt', label: t('core.common.created'), field: 'createdAtStr', align: 'left', sortable: true },
   { name: 'modifiedAt', label: t('core.common.modified'), field: 'modifiedAtStr', align: 'left', sortable: true },
   { name: 'actions', label: '', field: 'actions', align: 'right' },
 ])
 
 const visibleColumns = computed(() => {
-  const cols = ['account', 'name', 'roles', 'actions']
+  const cols = ['account', 'name', 'roles', 'status', 'actions']
   if ($q.screen.gt.sm) {
     cols.push('createdAt', 'modifiedAt')
   }
@@ -311,6 +354,12 @@ function formatRoles(roles) {
     .filter((r) => roles[r])
     .map((r) => t(`core.user.${r}`))
     .join(', ')
+}
+
+function formatUnverified(user) {
+  return user?.expiredAt
+    ? t('core.user.unverifiedExpires', { time: formatTime(user.expiredAt) })
+    : t('core.user.unverified')
 }
 
 function formatJson(val) {
@@ -376,7 +425,7 @@ async function submitAdd() {
 // ── Edit Dialog ──
 const showEdit = ref(false)
 const editFormRef = ref(null)
-const editForm = ref({ password: '', name: '', roles: {}, info: '', disabled: false })
+const editForm = ref({ password: '', name: '', roles: {}, info: '', disabled: false, markVerified: false })
 const editingUser = ref(null)
 
 const canToggleDisable = computed(() => {
@@ -395,6 +444,7 @@ function openEditDialog(row) {
     roles: { ...(row.roles || {}) },
     info: row.info ? JSON.stringify(row.info, null, 2) : '',
     disabled: !!row.disabledAt,
+    markVerified: false,
   }
   showEdit.value = true
 }
@@ -410,6 +460,9 @@ async function submitEdit() {
       data.roles = editForm.value.roles
     }
     data.info = parseJsonInfo(editForm.value.info)
+    if (isAdmin.value && !editingUser.value.verifiedAt && editForm.value.markVerified) {
+      data.verifiedAt = new Date().toISOString()
+    }
     const opts = {}
     if (canToggleDisable.value) {
       const wasDisabled = !!editingUser.value.disabledAt
@@ -439,26 +492,61 @@ function openDetailDialog(row) {
 const showDelete = ref(false)
 const deleteItem = ref({})
 
+const deleteError = ref(null)
+const deleting = ref(false)
+
 function openDeleteDialog(row) {
   deleteItem.value = row
+  deleteError.value = null
   showDelete.value = true
 }
 
+/**
+ * Delete the user. Coremgr deletes the user in auth first and then the units the user owns; if
+ * deleting the units fails, calling the same API again retries, so the dialog stays open with the
+ * error and a Retry button. 404 means the user is already gone.
+ */
 async function submitDelete() {
+  if (deleting.value) return
+  deleting.value = true
   try {
     await userApi.delete(deleteItem.value.userId)
     notifySuccess(t('core.common.deleteSuccess'))
-    showDelete.value = false
-    refresh()
   } catch (err) {
-    showApiError(err, t)
+    if (err?.response?.status !== 404) {
+      deleteError.value = describeApiError(err, t)
+      return
+    }
+    notifyInfo(t('core.common.alreadyDeleted'))
+  } finally {
+    deleting.value = false
   }
+  showDelete.value = false
+  refresh()
+}
+
+// ── Remove from all units (admin/manager) ──
+function confirmRemoveFromAllUnits(user) {
+  $q.dialog({
+    title: t('core.common.confirm'),
+    message: t('core.user.removeFromAllUnitsConfirm', { name: user.account }),
+    cancel: { flat: true, label: t('core.common.cancel') },
+    ok: { flat: true, color: 'negative', label: t('core.common.ok') },
+    persistent: true,
+  }).onOk(async () => {
+    try {
+      await unitApi.removeUserFromAllUnits(user.userId)
+      notifySuccess(t('core.user.removedFromAllUnits'))
+    } catch (err) {
+      showApiError(err, t)
+    }
+  })
 }
 
 // ── CSV Export ──
 async function onExportCsv() {
   try {
-    await exportCsv('/api/v1/user/list', 'users.csv', filterParams)
+    await exportCsv(coremgrUrl('/api/v1/user/list'), 'users.csv', filterParams)
   } catch (err) {
     showApiError(err, t)
   }

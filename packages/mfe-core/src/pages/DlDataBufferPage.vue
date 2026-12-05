@@ -21,7 +21,7 @@
     >
       <template #body-cell-actions="props">
         <q-td :props="props" auto-width>
-          <q-btn flat round dense icon="delete" size="sm" color="negative" @click="openDeleteDialog(props.row)" />
+          <q-btn v-if="canManageUnitId(props.row.unitId)" flat round dense icon="delete" size="sm" color="negative" @click="openDeleteDialog(props.row)" />
           <q-btn flat round dense icon="info" size="sm" @click="openDetailDialog(props.row)" />
         </q-td>
       </template>
@@ -64,22 +64,28 @@ import { useI18n } from 'vue-i18n'
 import { useQuasar } from 'quasar'
 import { useListPage } from '../composables/useListPage.js'
 import { useRoles } from '../composables/useRoles.js'
+import { useUnitPermission } from '../composables/useUnitPermission.js'
 import { dlDataBufferApi, unitApi } from '../api/index.js'
-import { exportCsv } from '../utils/csv.js'
-import { showApiError, notifySuccess } from '../utils/notify.js'
+import { coremgrUrl } from '@sylvia-iot/shared'
+import { exportCsv } from '@sylvia-iot/shared/utils/csv.js'
+import { showApiError, runDelete } from '../utils/notify.js'
 import { formatTime } from '../utils/format.js'
 
 const { t } = useI18n()
 const $q = useQuasar()
-const { isAdminOrManager } = useRoles()
+const roles = useRoles()
+const { isAdminOrManager } = roles
+const { setUnits, canManageUnitId } = useUnitPermission(roles)
 
 const selectedUnit = ref(null)
 const unitOptions = ref([])
 
 async function loadUnits() {
   try {
+    await roles.whenLoaded()
     const res = await unitApi.list({ limit: 0 })
     const units = res.data?.data || []
+    setUnits(units)
     const opts = units.map((u) => ({ label: u.code, value: u.unitId }))
     if (isAdminOrManager.value) {
       unitOptions.value = [{ label: t('core.common.allUnits'), value: null }, ...opts]
@@ -131,12 +137,11 @@ const showDelete = ref(false)
 const deleteItem = ref({})
 function openDeleteDialog(row) { deleteItem.value = row; showDelete.value = true }
 async function submitDelete() {
-  try { await dlDataBufferApi.delete(deleteItem.value.dataId); notifySuccess(t('core.common.deleteSuccess')); showDelete.value = false; refresh() }
-  catch (err) { showApiError(err, t) }
+  await runDelete(() => dlDataBufferApi.delete(deleteItem.value.dataId), t, () => { showDelete.value = false; refresh() })
 }
 
 async function onExportCsv() {
-  try { await exportCsv('/api/v1/dldata-buffer/list', 'dldata-buffers.csv', filterParams) }
+  try { await exportCsv(coremgrUrl('/api/v1/dldata-buffer/list'), 'dldata-buffers.csv', filterParams) }
   catch (err) { showApiError(err, t) }
 }
 

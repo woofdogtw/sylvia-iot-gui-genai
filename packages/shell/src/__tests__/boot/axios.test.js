@@ -9,8 +9,8 @@ function isAuthEndpoint(url) {
   return url.includes('/oauth2') || url.includes('/api/v1/auth')
 }
 
-// Mock quasar/wrappers so boot(fn) just returns fn directly (for testability)
-vi.mock('quasar/wrappers', () => ({ boot: (fn) => fn }))
+// Mock #q-app so defineBoot(fn) just returns fn directly (for testability)
+vi.mock('#q-app', () => ({ defineBoot: (fn) => fn }))
 
 // Mock the auth store
 vi.mock('stores/auth-store.js', () => ({

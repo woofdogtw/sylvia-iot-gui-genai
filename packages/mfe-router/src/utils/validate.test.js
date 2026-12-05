@@ -8,6 +8,7 @@ import {
   isIntegerInRange,
   isIPInRange,
   isIPNotGreaterThan,
+  isValidMetric,
 } from './validate.js'
 
 // Mock t() to return the key so tests are readable without i18n setup
@@ -185,5 +186,24 @@ describe('isIPNotGreaterThan', () => {
   it('returns true (no error) for invalid IPs', () => {
     // if IPs are invalid we cannot check, so no validation error is shown
     expect(isIPNotGreaterThan('notanip', '192.168.1.100', t)).toBe(true)
+  })
+})
+
+describe('isValidMetric', () => {
+  it('passes for integers from 1 to 4294967295 (numbers or strings)', () => {
+    expect(isValidMetric('1', t)).toBe(true)
+    expect(isValidMetric(' 100 ', t)).toBe(true)
+    expect(isValidMetric(4294967295, t)).toBe(true)
+  })
+
+  it('fails outside the range', () => {
+    expect(isValidMetric('0', t)).toBe('router.validate.outOfRange')
+    expect(isValidMetric('4294967296', t)).toBe('router.validate.outOfRange')
+  })
+
+  it('fails for non-integers and empty values', () => {
+    for (const v of ['', '1.5', '-1', 'abc', '1e3', null, undefined]) {
+      expect(isValidMetric(v, t)).toBe('router.validate.outOfRange')
+    }
   })
 })

@@ -33,7 +33,7 @@ Sylvia-IoT core 0.5.0 was released on 2026-12-04 and the GUI no longer works aga
 ### Dependencies, tooling and CI
 - Upgrade all npm dependencies to the latest stable versions, including major bumps: `@quasar/app-vite` 2 → 3 (Vite 8 / Rolldown), `pinia` 3 → 4, `@quasar/extras` 1 → 2, `vitest` and `@vitest/coverage-v8` 4 → 5, `jsdom` 29 → 31.
 - Required build fixes for `@quasar/app-vite` 3: declare the `src`, `stores`, `layouts`, `pages` and `boot` aliases explicitly; `build.rollupOptions` → `build.rolldownOptions`; add `esbuild` as an explicit devDependency of the shell (the post-build script imports it, and Vite 8 no longer brings it in).
-- Replace the deprecated `quasar/wrappers` with `#q-app/wrappers`.
+- Replace the deprecated `quasar/wrappers` with the `define*` wrappers from `#q-app`. Read build-time values from `import.meta.env` (`build.defineEnv`) instead of `process.env`.
 - Add `@noble/hashes` (latest stable) for the SHA-256 fallback.
 - Root `overrides` to make `js-beautify` (via `@vue/test-utils`) use `glob ^15` and `editorconfig ^4`, which clears the `npm audit` findings.
 - `engines.node`: `>= 22.0.0` → `>= 24.15.0` (Node 22 is end of life; jsdom 31 needs 24.15+).

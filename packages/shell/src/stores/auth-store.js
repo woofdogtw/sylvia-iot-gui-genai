@@ -1,6 +1,10 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import axios from 'axios'
+import { createPkcePair, createState } from '@sylvia-iot/shared/utils/pkce.js'
+
+/** sessionStorage key of the pending login: `{ state, verifier }` (JSON). */
+export const PKCE_STORAGE_KEY = 'oauth_pkce'
 
 export const useAuthStore = defineStore('auth', () => {
   const accessToken = ref(localStorage.getItem('access_token') || '')
@@ -15,18 +19,21 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   /**
-   * Redirect to OAuth2 authorization endpoint.
+   * Redirect to OAuth2 authorization endpoint (authorization code flow with PKCE S256).
    */
-  function login() {
+  async function login() {
     const config = getConfig()
-    const state = Math.random().toString(36).substring(2)
-    sessionStorage.setItem('oauth_state', state)
+    const state = createState()
+    const { verifier, challenge } = await createPkcePair()
+    sessionStorage.setItem(PKCE_STORAGE_KEY, JSON.stringify({ state, verifier }))
 
     const params = new URLSearchParams({
       response_type: 'code',
       client_id: config.clientId,
       redirect_uri: config.redirectUri,
       state,
+      code_challenge: challenge,
+      code_challenge_method: 'S256',
     })
     if (config.scopes?.length) {
       params.set('scope', config.scopes.join(' '))
@@ -39,11 +46,18 @@ export const useAuthStore = defineStore('auth', () => {
    * Exchange authorization code for tokens.
    */
   async function handleCallback(code, state) {
-    const savedState = sessionStorage.getItem('oauth_state')
-    if (state && state !== savedState) {
+    // The stored entry is single-use: remove it before any check so that it never survives a
+    // failed or successful exchange.
+    let saved = null
+    try {
+      saved = JSON.parse(sessionStorage.getItem(PKCE_STORAGE_KEY) || 'null')
+    } catch {
+      saved = null
+    }
+    sessionStorage.removeItem(PKCE_STORAGE_KEY)
+    if (!saved?.state || !saved?.verifier || !state || state !== saved.state) {
       throw new Error('Invalid OAuth state')
     }
-    sessionStorage.removeItem('oauth_state')
 
     const config = getConfig()
     const response = await axios.post(
@@ -53,6 +67,7 @@ export const useAuthStore = defineStore('auth', () => {
         code,
         redirect_uri: config.redirectUri,
         client_id: config.clientId,
+        code_verifier: saved.verifier,
       }),
       { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } },
     )
@@ -149,7 +164,22 @@ export const useAuthStore = defineStore('auth', () => {
    * Initialize auth state from localStorage on app start.
    * If the access token is expired, try refreshing before fetching user info.
    */
-  async function init() {
+  let initPromise = null
+
+  function init() {
+    initPromise = restoreSession()
+    return initPromise
+  }
+
+  /**
+   * Resolve when the session restored by `init()` is ready (the user and roles are loaded, or
+   * restoring failed). The router guard waits for it before checking roles.
+   */
+  function whenReady() {
+    return initPromise || Promise.resolve()
+  }
+
+  async function restoreSession() {
     if (!accessToken.value) {
       return
     }
@@ -183,6 +213,7 @@ export const useAuthStore = defineStore('auth', () => {
     handleCallback,
     refreshAccessToken,
     fetchTokenInfo,
+    whenReady,
     logout,
     init,
   }
