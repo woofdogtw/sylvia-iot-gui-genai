@@ -105,6 +105,10 @@ export default {
       credentials: '私密用戶端',
       secret: '用戶端密鑰',
       regenerateSecret: '重新產生密鑰',
+      regenerateConfirm: '確定要重新產生 {name} 的密鑰嗎？目前的密鑰會立即失效，所有使用它的服務都必須更新。',
+      secretTitle: '請保存用戶端密鑰',
+      secretOnceWarning: '密鑰只會顯示這一次，之後無法再取得，請立即複製。若遺失，只能重新產生。',
+      secretMissing: '伺服器沒有回傳用戶端密鑰。此 GUI 需要 Sylvia-IoT core 0.6 以上版本。',
     },
     unit: {
       title: '單位管理',
