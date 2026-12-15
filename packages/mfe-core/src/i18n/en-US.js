@@ -105,6 +105,10 @@ export default {
       credentials: 'Credentials (Private)',
       secret: 'Client Secret',
       regenerateSecret: 'Regenerate Secret',
+      regenerateConfirm: 'Regenerate the secret of {name}? The current secret stops working immediately, and every service that uses it must be updated.',
+      secretTitle: 'Save the Client Secret',
+      secretOnceWarning: 'The secret is shown only once and cannot be retrieved later. Copy it now. If it is lost, regenerate it.',
+      secretMissing: 'The server did not return a client secret. This GUI requires Sylvia-IoT core 0.6 or later.',
     },
     unit: {
       title: 'Unit Management',

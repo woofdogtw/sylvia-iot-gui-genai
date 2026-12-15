@@ -1,5 +1,28 @@
 # CHANGELOG
 
+## 0.1.4 - 2026-12-16
+
+Requires Sylvia-IoT core 0.6 or later (use 0.1.3 with core 0.5). External plugins (`window.sylviaShell.httpClient`, import-mapped `vue` and `quasar`) are not affected.
+
+### Changed
+
+- **One-time client secrets**: Core 0.6 returns a client secret only when a private client is created or its secret is regenerated, and stores only its hash.
+  - **mfe-core**:
+    - Show the secret right after creating a private client or regenerating its secret, in a dialog with copy buttons and a warning that it is shown only once. Only the Close button closes the dialog.
+    - Ask for confirmation before regenerating a secret, because the current one stops working at once, and keep the edit dialog open with its unsaved changes.
+    - Show the client type from `credentials`, and no longer show the secret in the detail dialog.
+    - Warn when the server returns no secret (core older than 0.6).
+- **Dependencies**: Upgrade to the latest stable versions.
+  - Runtime: `@noble/hashes` ^2.4.0→^2.5.0, `vue-i18n` ^11.4.25→^11.5.1, `vue-router` ^5.6.1→^5.7.1.
+  - Development: `@playwright/test` ^1.65.2→^1.66.0, `eslint` ^10.16.0→^10.17.0, `jsdom` ^31.0.1→^31.3.0.
+- **E2E**: The client tests create their own private client (core 0.6 deployments no longer seed one), and check the shown secret with a `client_credentials` token request before and after regenerating it.
+- **Docker**: nginx base image updated from `1.30.8-alpine-slim` to `1.30.9-alpine-slim`.
+
+### Fixed
+
+- **Client secrets**: The secret dialog after creating or regenerating never opened, because it read `secret` instead of `clientSecret` from the response.
+  - **mfe-core**: Read `clientSecret`.
+
 ## 0.1.3 - 2026-12-05
 
 Requires Sylvia-IoT core 0.5 or later. External plugins (`window.sylviaShell.httpClient`, import-mapped `vue` and `quasar`) are not affected.

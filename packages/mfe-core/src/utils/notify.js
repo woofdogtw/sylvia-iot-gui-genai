@@ -71,6 +71,19 @@ export function notifyInfo(message) {
 }
 
 /**
+ * Show a warning notification. It stays longer than the others because it reports a problem.
+ * @param {string} message - Message to display
+ */
+export function notifyWarning(message) {
+  Notify.create({
+    type: 'warning',
+    message,
+    position: 'top',
+    timeout: 8000,
+  })
+}
+
+/**
  * Call a DELETE API. Core 0.5 responds 404 when the resource no longer exists, which is treated
  * as "already removed": an informational notification instead of the error dialog.
  *

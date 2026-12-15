@@ -118,35 +118,13 @@
       </q-card>
     </q-dialog>
 
-    <!-- Secret Display Dialog -->
-    <q-dialog v-model="showSecret" @keyup.escape="showSecret = false">
-      <q-card style="min-width: 400px">
-        <q-card-section>
-          <div class="text-h6">{{ t('core.client.secret') }}</div>
-        </q-card-section>
-        <q-card-section>
-          <q-input
-            v-model="secretValue"
-            :type="secretVisible ? 'text' : 'password'"
-            readonly
-            outlined
-            dense
-          >
-            <template #append>
-              <q-icon
-                :name="secretVisible ? 'visibility_off' : 'visibility'"
-                class="cursor-pointer"
-                @click="secretVisible = !secretVisible"
-              />
-              <q-icon name="content_copy" class="cursor-pointer q-ml-sm" @click="copySecret" />
-            </template>
-          </q-input>
-        </q-card-section>
-        <q-card-actions align="right">
-          <q-btn flat :label="t('core.common.close')" @click="showSecret = false" />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
+    <!-- One-time secret (after create or regenerate) -->
+    <ClientSecretDialog
+      v-model="showSecret"
+      :client-id="secretClientId"
+      :secret="secretValue"
+      @hidden="clearSecret"
+    />
 
     <!-- Edit Dialog -->
     <q-dialog v-model="showEdit" @keyup.enter="submitEdit" @keyup.escape="showEdit = false">
@@ -196,7 +174,8 @@
               class="q-mb-sm"
             />
             <q-btn
-              v-if="editingClient?.clientSecret"
+              v-if="editingClient?.credentials === true"
+              data-testid="client-regen-secret"
               flat
               color="warning"
               :label="t('core.client.regenerateSecret')"
@@ -241,32 +220,7 @@
             <q-item>
               <q-item-section>
                 <q-item-label caption>{{ t('core.client.type') }}</q-item-label>
-                <q-item-label>{{ detailItem.clientSecret ? t('core.client.private') : t('core.client.public') }}</q-item-label>
-              </q-item-section>
-            </q-item>
-            <q-item v-if="detailItem.clientSecret">
-              <q-item-section>
-                <q-item-label caption>{{ t('core.client.secret') }}</q-item-label>
-                <q-input
-                  :model-value="detailItem.clientSecret"
-                  :type="detailSecretVisible ? 'text' : 'password'"
-                  readonly
-                  dense
-                  borderless
-                >
-                  <template #append>
-                    <q-icon
-                      :name="detailSecretVisible ? 'visibility_off' : 'visibility'"
-                      class="cursor-pointer"
-                      @click="detailSecretVisible = !detailSecretVisible"
-                    />
-                    <q-icon
-                      name="content_copy"
-                      class="cursor-pointer q-ml-sm"
-                      @click="copyToClipboard(detailItem.clientSecret); notifySuccess(t('core.common.copied'))"
-                    />
-                  </template>
-                </q-input>
+                <q-item-label data-testid="client-detail-type">{{ clientType(detailItem) }}</q-item-label>
               </q-item-section>
             </q-item>
             <q-item>
@@ -322,14 +276,15 @@
 <script setup>
 import { ref, computed, watch, nextTick, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useQuasar, copyToClipboard } from 'quasar'
+import { useQuasar } from 'quasar'
+import ClientSecretDialog from '../components/ClientSecretDialog.vue'
 import { useListPage } from '../composables/useListPage.js'
 import { useRoles } from '../composables/useRoles.js'
 import { clientApi, userApi } from '../api/index.js'
 import { trimValue } from '../utils/validate.js'
 import { coremgrUrl } from '@sylvia-iot/shared'
 import { exportCsv } from '@sylvia-iot/shared/utils/csv.js'
-import { showApiError, notifySuccess, runDelete } from '../utils/notify.js'
+import { showApiError, notifySuccess, notifyWarning, runDelete } from '../utils/notify.js'
 import { formatTime } from '../utils/format.js'
 
 const { t } = useI18n()
@@ -339,10 +294,15 @@ const { isAdmin, isDev } = useRoles()
 // Current user's client ID (to prevent self-deletion)
 const currentClientId = computed(() => window.config?.auth?.clientId || '')
 
+/** Core 0.6 responds `credentials: true` for private clients and never returns the secret. */
+function clientType(row) {
+  return row?.credentials === true ? t('core.client.private') : t('core.client.public')
+}
+
 const columns = computed(() => [
   { name: 'clientId', label: t('core.client.clientId'), field: 'clientId', align: 'left', sortable: true },
   { name: 'name', label: t('core.client.name'), field: 'name', align: 'left', sortable: true },
-  { name: 'type', label: t('core.client.type'), field: (row) => row.clientSecret ? t('core.client.private') : t('core.client.public'), align: 'left' },
+  { name: 'type', label: t('core.client.type'), field: (row) => clientType(row), align: 'left' },
   { name: 'createdAt', label: t('core.common.created'), field: 'createdAtStr', align: 'left', sortable: true },
   { name: 'actions', label: '', field: 'actions', align: 'right' },
 ])
@@ -433,29 +393,40 @@ async function submitAdd() {
     const image = trimValue(addForm.value.imageUrl)
     if (image) data.image = image
     if (addForm.value.userId) data.userId = addForm.value.userId
-    const res = await clientApi.create(data, { credentials: addForm.value.credentials })
+    const credentials = addForm.value.credentials
+    const res = await clientApi.create(data, { credentials })
     showAdd.value = false
-    // Show secret if credentials enabled
-    if (addForm.value.credentials && res.data?.data?.secret) {
-      secretValue.value = res.data.data.secret
-      secretVisible.value = false
-      showSecret.value = true
-    }
     notifySuccess(t('core.common.createSuccess'))
+    if (credentials) {
+      openSecret(res.data?.data?.clientId, res.data?.data?.clientSecret)
+    }
     refresh()
   } catch (err) {
     showApiError(err, t)
   }
 }
 
-// ── Secret Display ──
+// ── One-time secret ──
+// Core 0.6 returns the secret only in the create and regenerate responses.
 const showSecret = ref(false)
+const secretClientId = ref('')
 const secretValue = ref('')
-const secretVisible = ref(false)
 
-function copySecret() {
-  copyToClipboard(secretValue.value)
-  notifySuccess(t('core.common.copied'))
+function openSecret(clientId, secret) {
+  if (!secret) {
+    // For example core < 0.6: do not let a missing secret look like a success.
+    notifyWarning(t('core.client.secretMissing'))
+    return
+  }
+  secretClientId.value = clientId || ''
+  secretValue.value = secret
+  showSecret.value = true
+}
+
+/** Drop the secret once the dialog is closed, so it does not stay in the page state. */
+function clearSecret() {
+  secretClientId.value = ''
+  secretValue.value = ''
 }
 
 // ── Edit Dialog ──
@@ -497,19 +468,27 @@ async function submitEdit() {
   }
 }
 
-async function regenerateSecret() {
-  try {
-    const res = await clientApi.update(editingClient.value.clientId, {}, { regenSecret: true })
-    if (res.data?.data?.secret) {
-      secretValue.value = res.data.data.secret
-      secretVisible.value = false
-      showSecret.value = true
+/**
+ * Regenerate the secret after a confirmation: the current secret stops working at once.
+ * The edit dialog stays open (under the secret dialog) so that unsaved edits are kept.
+ */
+function regenerateSecret() {
+  const client = editingClient.value
+  if (!client) return
+  $q.dialog({
+    title: t('core.common.confirm'),
+    message: t('core.client.regenerateConfirm', { name: client.name ? `${client.name} (${client.clientId})` : client.clientId }),
+    cancel: true,
+    persistent: true,
+  }).onOk(async () => {
+    try {
+      const res = await clientApi.update(client.clientId, {}, { regenSecret: true })
+      openSecret(client.clientId, res.data?.data?.clientSecret)
+      refresh()
+    } catch (err) {
+      showApiError(err, t)
     }
-    showEdit.value = false
-    refresh()
-  } catch (err) {
-    showApiError(err, t)
-  }
+  })
 }
 
 // ── Resolve userId to account ──
@@ -532,11 +511,9 @@ async function resolveUser(userId) {
 // ── Detail Dialog ──
 const showDetail = ref(false)
 const detailItem = ref({})
-const detailSecretVisible = ref(false)
 
 async function openDetailDialog(row) {
   detailItem.value = row
-  detailSecretVisible.value = false
   showDetail.value = true
   await resolveUser(row.userId)
 }
