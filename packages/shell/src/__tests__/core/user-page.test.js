@@ -140,4 +140,76 @@ describe('UserPage', () => {
 
     expect(fake.api.delete).toHaveBeenCalledWith(expect.stringMatching(/\/api\/v1\/unit\/member\/u2$/))
   })
+
+  it('should show roles the user does not have as unchecked', async () => {
+    setup({ extra: { 'GET /api/v1/user/list': () => ({ data: { data: [{ ...USERS[0], roles: { dev: true } }, USERS[1]] } }) } })
+    const { wrapper } = await mountCorePage(UserPage)
+    const states = () => [...document.querySelectorAll('.q-dialog .q-checkbox')].map((c) => c.getAttribute('aria-checked'))
+
+    await clickRowIcon(wrapper, 'verified', 'edit')
+    expect(states()).toEqual(['false', 'false', 'false', 'true'])
+    clickDialogButton('Cancel')
+    await waitDialog()
+    await clickRowIcon(wrapper, 'pending', 'edit')
+    expect(states()).toEqual(['false', 'false', 'false', 'false'])
+  })
+
+  describe('external accounts', () => {
+    const BINDING = { provider: 'google', subject: 'g-1', email: 'u@example.com', createdAt: '2026-12-01T00:00:00.000Z' }
+    const note = () => document.querySelector('[data-testid="user-external-note"]')
+
+    it('should note the providers next to the password', async () => {
+      setup({
+        extra: {
+          'GET /api/v1/user/u2/identity': () => ({ data: { data: [BINDING, { ...BINDING, subject: 'g-2' }, { ...BINDING, provider: 'github' }] } }),
+        },
+      })
+      const { wrapper } = await mountCorePage(UserPage)
+      await clickRowIcon(wrapper, 'pending', 'edit')
+
+      expect(fake.api.get).toHaveBeenCalledWith(expect.stringMatching(/\/coremgr\/api\/v1\/user\/u2\/identity$/))
+      expect(note().textContent).toContain('created with an external account (google, github). A password set here')
+    })
+
+    it('should show no note for a user without bindings', async () => {
+      setup()
+      const { wrapper } = await mountCorePage(UserPage)
+      await clickRowIcon(wrapper, 'verified', 'edit')
+      expect(note()).toBeNull()
+    })
+
+    it('should hide the note without an error when the request fails', async () => {
+      setup({
+        extra: {
+          'GET /api/v1/user/u2/identity': () => { throw { response: { status: 404, data: { code: 'err_not_found', message: 'no' } } } },
+        },
+      })
+      const { Dialog } = await import('quasar')
+      const { wrapper } = await mountCorePage(UserPage)
+      const dialog = vi.spyOn(Dialog, 'create')
+      await clickRowIcon(wrapper, 'pending', 'edit')
+
+      expect(note()).toBeNull()
+      expect(dialog).not.toHaveBeenCalled()
+    })
+
+    it('should ignore a response for a dialog that was closed and reopened for another user', async () => {
+      let resolveU2
+      setup({
+        extra: {
+          'GET /api/v1/user/u2/identity': () => new Promise((resolve) => { resolveU2 = resolve }),
+          'GET /api/v1/user/u1/identity': () => ({ data: { data: [] } }),
+        },
+      })
+      const { wrapper } = await mountCorePage(UserPage)
+      await clickRowIcon(wrapper, 'pending', 'edit')
+      clickDialogButton('Cancel')
+      await waitDialog()
+      await clickRowIcon(wrapper, 'verified', 'edit')
+
+      resolveU2({ data: { data: [BINDING] } })
+      await flushPromises()
+      expect(note()).toBeNull()
+    })
+  })
 })

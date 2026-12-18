@@ -1,6 +1,6 @@
 {
   "name": "@sylvia-iot/shared",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Shared utilities, API clients, and components for Sylvia-IoT GUI",
   "private": true,
   "type": "module",

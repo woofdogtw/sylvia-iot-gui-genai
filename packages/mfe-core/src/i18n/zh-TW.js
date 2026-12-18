@@ -84,6 +84,7 @@ export default {
       unverifiedExpires: '未驗證，{time} 到期',
       unverifiedNote: '未驗證的使用者無法登入，到期後一段時間會被刪除（保留期間由伺服器設定）。',
       markVerified: '標記為已驗證',
+      externalAccounts: '此帳號是以外部帳號（{providers}）建立的。在這裡設定密碼後，使用者不透過外部帳號也能登入。',
       deleteWarn: '此使用者擁有的所有單位，包含其所有資源和訊息代理帳號，都會被刪除，且此使用者也會從其他單位的成員中移除。',
       deleteRetryHint: '刪除使用者可能只完成了一部分，請按「重試」再試一次。',
       retry: '重試',

@@ -1,6 +1,6 @@
 {
   "name": "@sylvia-iot/shell",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Sylvia-IoT main shell framework",
   "productName": "Sylvia-IoT",
   "private": true,
@@ -21,11 +21,11 @@
     "@sylvia-iot/mfe-example": "*",
     "@sylvia-iot/shared": "*",
     "axios": "^1.22.0",
-    "pinia": "^4.1.0",
+    "pinia": "^4.1.1",
     "quasar": "^2.36.0",
     "vue": "^3.5.47",
-    "vue-i18n": "^11.5.1",
-    "vue-router": "^5.7.1"
+    "vue-i18n": "^11.5.2",
+    "vue-router": "^5.7.3"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

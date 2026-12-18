@@ -27,8 +27,13 @@ function setup() {
   }
 }
 
+// Pages left mounted keep polling with real timers and would call the next test's fake API.
+const mounted = []
+
 async function mountWan() {
-  return mountCorePage(WanPage, { messages: routerMessages['en-US'] })
+  const result = await mountCorePage(WanPage, { messages: routerMessages['en-US'] })
+  mounted.push(result.wrapper)
+  return result
 }
 
 function cards(wrapper) {
@@ -42,6 +47,8 @@ async function openEdit(wrapper, index) {
 
 describe('WanPage', () => {
   afterEach(() => {
+    // Unmounting an already unmounted wrapper is a no-op.
+    for (const wrapper of mounted.splice(0)) wrapper.unmount()
     vi.restoreAllMocks()
     document.body.innerHTML = ''
   })

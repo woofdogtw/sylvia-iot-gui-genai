@@ -1,5 +1,42 @@
 # CHANGELOG
 
+## 0.1.5 - 2026-12-18
+
+Works with Sylvia-IoT core 0.6.0 and later; the Developer toggle and external accounts need core 0.6.1. External plugins (`window.sylviaShell.httpClient`, import-mapped `vue` and `quasar`) are not affected.
+
+### Added
+
+- **Self dev role**: Users turn the developer role on or off by themselves when the server enables `auth.selfDev`.
+  - **shell**:
+    - Add the Developer toggle to the profile, shown only when `window.config.auth.selfDev` is `true`. The default `config.js` has `selfDev: false`; set it together with the server's `auth.selfDev`.
+    - Send `roles` only when the toggle changed, so that saving the name or Info still works when the server does not allow it.
+    - Refresh the menus after saving, and go home when the current page needs the removed role.
+    - Explain a `403` for the role change.
+- **External accounts**: Show the external account bindings (OIDC) of users.
+  - **shell**: List the bindings in the profile (provider, email, bound time), and hide Password for users with bindings, who cannot set one. Explain a `403` for the password.
+  - **mfe-core**: Note the providers next to Password in the edit dialog of users.
+  - Both read the bindings from coremgr and show nothing with core 0.6.0, which has no such API.
+
+### Changed
+
+- **Profile dialog**:
+  - **shell**: Move the dialog into the `ProfileDialog` component. It loads the user from `GET /coremgr/api/v1/user` before showing the form, and shows API errors with their localized title instead of "Failed to update profile". Its labels and buttons are localized.
+- **API error helpers**:
+  - **shared**: Add `describeApiError()` and `showApiError()`, moved from mfe-core. `showApiError()` takes an optional explanation that is added to the message.
+  - **mfe-core**: Re-export them from `utils/notify.js`.
+- **Dependencies**: Upgrade to the latest stable versions.
+  - Runtime: `pinia` ^4.1.0→^4.1.1, `vue-i18n` ^11.5.1→^11.5.2, `vue-router` ^5.7.1→^5.7.3.
+- **Tests**: The WAN page unit tests unmount their pages, which kept polling into the next test and made it fail under load.
+
+### Fixed
+
+- **Profile**:
+  - **shell**:
+    - Saving failed with `403` for users who are not administrators, because the profile used the administrator route `PATCH /coremgr/api/v1/user/{userId}`. It now uses `PATCH /coremgr/api/v1/user`.
+    - Saving erased Info, because the form was filled from the token information, which has no Info. It is now filled from `GET /coremgr/api/v1/user`.
+- **User roles**: The edit dialog of administrators showed roles that the user does not have as undetermined instead of unchecked.
+  - **mfe-core**: Show them unchecked.
+
 ## 0.1.4 - 2026-12-16
 
 Requires Sylvia-IoT core 0.6 or later (use 0.1.3 with core 0.5). External plugins (`window.sylviaShell.httpClient`, import-mapped `vue` and `quasar`) are not affected.
