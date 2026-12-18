@@ -1,48 +1,8 @@
-import { Dialog, Notify } from 'quasar'
+import { Notify } from 'quasar'
+import { showApiError } from '@sylvia-iot/shared/utils/api-error.js'
 
-/**
- * Describe an API error: a localized title from the error code and the raw message.
- * @param {object} error - Axios error object
- * @param {Function} t - i18n translate function
- * @returns {{ title: string, message: string }}
- */
-export function describeApiError(error, t) {
-  const code = error?.response?.data?.code
-  const status = error?.response?.status
-
-  let title
-  if (code) {
-    const key = `apiError.${code}`
-    const translated = t(key)
-    title = translated !== key ? translated : code
-  } else {
-    title = t('apiError.err_unknown')
-  }
-
-  let message
-  if (error?.response?.data?.message) {
-    message = error.response.data.message
-  } else if (status) {
-    message = `HTTP ${status}: ${error.response?.statusText || ''}`
-  } else {
-    message = error?.message || 'Unknown error'
-  }
-
-  return { title, message }
-}
-
-/**
- * Show an API error in a modal dialog with localized title and raw message body.
- * @param {object} error - Axios error object
- * @param {Function} t - i18n translate function
- */
-export function showApiError(error, t) {
-  const { title, message } = describeApiError(error, t)
-  Dialog.create({
-    title,
-    message,
-  })
-}
+// The error helpers moved to the shared package; re-exported so existing imports keep working.
+export { describeApiError, showApiError } from '@sylvia-iot/shared/utils/api-error.js'
 
 /**
  * Show a success notification.

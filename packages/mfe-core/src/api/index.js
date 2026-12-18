@@ -44,6 +44,10 @@ export const userApi = {
     if (disable !== undefined) body.disable = disable
     return api.patch(coremgrUrl(`${BASE}/user/${id}`), body)
   },
+  /** External account bindings of a user (core 0.6.1). */
+  identity(id) {
+    return api.get(coremgrUrl(`${BASE}/user/${id}/identity`))
+  },
 }
 
 // Client API — credentials (create) and regenSecret (update) are root-level fields

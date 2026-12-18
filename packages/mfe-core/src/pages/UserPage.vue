@@ -140,6 +140,9 @@
               outlined
               class="q-mb-sm"
             />
+            <div v-if="editProviders.length" class="text-caption text-grey q-mb-sm" data-testid="user-external-note">
+              {{ t('core.user.externalAccounts', { providers: editProviders.join(', ') }) }}
+            </div>
             <q-input
               v-model="editForm.name"
               :label="t('core.user.name')"
@@ -436,12 +439,36 @@ const canToggleDisable = computed(() => {
   return !r.admin && !r.manager
 })
 
+// External account bindings of the user being edited. Each opening gets a new sequence number, so a
+// response for a dialog that was closed or reopened for another user is ignored.
+const editProviders = ref([])
+let identitySeq = 0
+
+watch(showEdit, (open) => {
+  if (!open) identitySeq++
+})
+
+async function loadEditProviders(userId) {
+  const seq = ++identitySeq
+  editProviders.value = []
+  try {
+    const res = await userApi.identity(userId)
+    if (seq !== identitySeq) return
+    const list = Array.isArray(res.data?.data) ? res.data.data : []
+    editProviders.value = [...new Set(list.map((item) => item.provider))]
+  } catch {
+    // Core 0.6.0 has no identity API: show no note and no error.
+  }
+}
+
 function openEditDialog(row) {
   editingUser.value = row
+  loadEditProviders(row.userId)
   editForm.value = {
     password: '',
     name: row.name || '',
-    roles: { ...(row.roles || {}) },
+    // Core omits roles the user does not have; QCheckbox shows undefined as indeterminate.
+    roles: { admin: false, manager: false, service: false, dev: false, ...(row.roles || {}) },
     info: row.info ? JSON.stringify(row.info, null, 2) : '',
     disabled: !!row.disabledAt,
     markVerified: false,

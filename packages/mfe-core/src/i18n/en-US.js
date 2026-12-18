@@ -84,6 +84,7 @@ export default {
       unverifiedExpires: 'Unverified, expires {time}',
       unverifiedNote: 'Unverified users cannot log in. They are deleted some time after they expire (the retention period is configured on the server).',
       markVerified: 'Mark as verified',
+      externalAccounts: 'This account was created with an external account ({providers}). A password set here lets the user log in without it.',
       deleteWarn: 'All units owned by this user, including all of their resources and message broker accounts, will be deleted. The user will also be removed from the members of other units.',
       deleteRetryHint: 'Deleting the user may have been completed partially. Click Retry to try again.',
       retry: 'Retry',

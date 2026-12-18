@@ -7,6 +7,8 @@ window.config = {
     clientId: 'public',
     redirectUri: 'http://localhost:9000/#/auth/callback',
     scopes: [],
+    // Show the Developer toggle in the profile. It must match the auth server's `auth.selfDev`.
+    selfDev: false,
   },
   coremgr: {
     baseUrl: 'http://localhost:1080/coremgr',

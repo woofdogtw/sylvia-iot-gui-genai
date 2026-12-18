@@ -30,6 +30,7 @@ The core plugin SHALL provide a user management page for administering user acco
 - **WHEN** admin clicks the edit button on a user row
 - **THEN** a dialog SHALL display with fields: Password, Name, Roles (checkboxes), Info (JSON), Disable toggle
 - **AND** role checkboxes SHALL include: admin, manager, service, dev
+- **AND** roles that the user does not have SHALL be shown unchecked, not indeterminate
 - **AND** for an unverified user, a "Mark as verified" toggle SHALL be shown; when it is on, the PATCH request SHALL include `verifiedAt` set to the current time in RFC 3339 format
 
 #### Scenario: Edit user (manager)

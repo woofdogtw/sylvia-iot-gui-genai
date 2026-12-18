@@ -1,6 +1,6 @@
 {
   "name": "sylvia-iot-gui",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "description": "Micro-frontend applications for the Sylvia-IoT platform",
   "workspaces": [
@@ -19,7 +19,7 @@
     "node": ">= 24.15.0"
   },
   "dependencies": {
-    "vue-i18n": "^11.5.1"
+    "vue-i18n": "^11.5.2"
   },
   "overrides": {
     "js-beautify": {
