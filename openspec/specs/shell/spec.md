@@ -141,14 +141,38 @@ The shell SHALL integrate with Sylvia-IoT OAuth2 authentication using the author
 #### Scenario: User profile dialog
 
 - **WHEN** user clicks the "Profile" option in the user dropdown menu
-- **THEN** a dialog SHALL open displaying the current user's account (read-only) and editable fields: Name, Password, Info (JSON)
+- **THEN** the shell SHALL load the current user with coremgr `GET /api/v1/user` (the self route) and open a dialog displaying the account (read-only) and editable fields: Name, Password, Info (JSON)
+- **AND** Name and Info SHALL be filled from that response, so that the stored Info is shown and kept
 - **AND** the account field SHALL be displayed as read-only text (not an input field)
 - **AND** the Password field SHALL be optional; if left empty it SHALL NOT be included in the API request
 - **AND** the Info field SHALL validate as a valid JSON object; empty input SHALL be submitted as `{}`
 - **AND** pressing Enter SHALL trigger the save action
 - **AND** pressing Escape SHALL close the dialog
-- **AND** upon successful save, the dialog SHALL close and the shell SHALL refresh tokeninfo to update the displayed user name in the header
-- **AND** the profile SHALL be updated via coremgr `PATCH /api/v1/user/{userId}` using the current user's userId from tokeninfo
+- **AND** the dialog title, field labels, buttons and messages SHALL be localized
+- **AND** the profile SHALL be updated via coremgr `PATCH /api/v1/user` (the self route), which every logged-in user may call; the admin route `PATCH /api/v1/user/{userId}` SHALL NOT be used
+- **AND** upon successful save, the dialog SHALL close and the shell SHALL refresh tokeninfo to update the displayed user name and roles
+
+#### Scenario: Developer role toggle
+
+- **WHEN** the profile dialog opens and `window.config.auth.selfDev` is `true`
+- **THEN** a "Developer" toggle SHALL be shown, set from the user's `dev` role; when the flag is missing or not `true`, the toggle SHALL NOT be shown
+- **AND** only when the toggle differs from the loaded value SHALL the save request include `roles`: the user's complete roles with `dev` set to the toggle value
+- **AND** after a successful save the refreshed roles SHALL update the menus at once (for example the Client item appears or disappears)
+- **AND** if the current route requires a role the user no longer has, the shell SHALL navigate home
+- **AND** when the server responds `403` to a request with `roles`, the dialog SHALL stay open and an error SHALL say that the server does not allow users to change their developer role
+
+#### Scenario: Profile of a user bound to external accounts
+
+- **WHEN** the profile dialog opens
+- **THEN** the shell SHALL request coremgr `GET /api/v1/user/identity`
+- **AND** when the response lists bindings, the dialog SHALL list them read-only (provider, email, bound time) and SHALL hide the Password field with a note that the account logs in through the external provider
+- **AND** when the request fails (for example core older than 0.6.1), the dialog SHALL work as for a user without bindings and SHALL NOT show an error
+
+#### Scenario: Profile save errors
+
+- **WHEN** saving the profile fails
+- **THEN** the dialog SHALL stay open and the error SHALL be shown like other API errors (the localized error code label and the server message)
+- **AND** a `403` for a request with a password SHALL add the explanation that accounts of external providers cannot set passwords
 
 ### Requirement: Welcome Screen
 
@@ -319,6 +343,8 @@ The shell SHALL provide a configuration file for runtime settings including back
 - **WHEN** developers need to configure OAuth2 authentication
 - **THEN** config SHALL include: auth base URL, client ID, redirect URI, and scopes
 - **AND** these parameters SHALL be used for OAuth2 authorization flow
+- **AND** config MAY include `auth.selfDev` (boolean, default `false`); it SHALL match the server's `auth.selfDev` and controls whether the profile shows the Developer toggle
+- **AND** the default `config.js` SHALL contain `selfDev: false` in `auth` with a comment explaining it
 
 #### Scenario: Configuration contains service endpoints
 

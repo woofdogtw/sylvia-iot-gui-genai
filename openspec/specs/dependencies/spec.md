@@ -10,7 +10,7 @@ The shell application SHALL use the latest stable major versions of its core run
 
 #### Scenario: Declared dependency versions
 - **WHEN** the workspace `package.json` files are inspected
-- **THEN** the shell SHALL depend on pinia `^4.1.0`, vue-router `^5.7.1`, vue-i18n `^11.5.1`, quasar `^2.36.0`, `@quasar/extras` `^2.1.0` and the build tool `@quasar/app-vite` `^3.10.4` (Vite 8 with Rolldown)
+- **THEN** the shell SHALL depend on pinia `^4.1.1`, vue-router `^5.7.3`, vue-i18n `^11.5.2`, quasar `^2.36.0`, `@quasar/extras` `^2.1.0` and the build tool `@quasar/app-vite` `^3.10.4` (Vite 8 with Rolldown)
 - **AND** the SHA-256 fallback for PKCE SHALL use `@noble/hashes` (latest stable)
 - **AND** the minimum Node.js version (`engines.node`) SHALL be `>= 24.15.0`
 

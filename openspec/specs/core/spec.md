@@ -167,6 +167,7 @@ The core plugin SHALL provide a user management page for administering user acco
 - **WHEN** admin clicks the edit button on a user row
 - **THEN** a dialog SHALL display with fields: Password, Name, Roles (checkboxes), Info (JSON), Disable toggle
 - **AND** role checkboxes SHALL include: admin, manager, service, dev
+- **AND** roles that the user does not have SHALL be shown unchecked, not indeterminate
 - **AND** for an unverified user, a "Mark as verified" toggle SHALL be shown; when it is on, the PATCH request SHALL include `verifiedAt` set to the current time in RFC 3339 format
 
 #### Scenario: Edit user (manager)
@@ -175,6 +176,14 @@ The core plugin SHALL provide a user management page for administering user acco
 - **THEN** a dialog SHALL display with fields: Password, Name, Info (JSON), Disable toggle only
 - **AND** roles checkboxes and the verification toggle SHALL NOT be shown
 - **AND** the disable toggle SHALL only be available for users with service or user roles (not admin or manager)
+
+#### Scenario: Edit user bound to external accounts
+
+- **WHEN** admin or manager opens the edit dialog of a user
+- **THEN** the dialog SHALL request `GET /coremgr/api/v1/user/{userId}/identity`
+- **AND** when the response lists bindings, a note next to the Password field SHALL say that the account was created with an external account and name the providers (for example "google"), and that a password set here lets the user log in without the provider
+- **AND** the Password field SHALL stay available
+- **AND** when the request fails (for example core older than 0.6.1), the dialog SHALL work as for a user without bindings and SHALL NOT show an error
 
 #### Scenario: Delete user (admin only)
 
