@@ -50,12 +50,17 @@ jobs:
           echo "VER=$VER" >> $GITHUB_ENV
 
       - name: Generate SBOM
+        # Development dependencies (build, test and lint tools) are not shipped. cyclonedx-npm is a
+        # development dependency, so the lock file pins it. npm and Syft cannot write an SPDX file
+        # with the npm package data for this workspace layout, so it is converted from CycloneDX.
         run: |
-          curl -sSfL https://raw.githubusercontent.com/anchore/syft/main/install.sh | \
-            sh -s -- -b /usr/local/bin
           mkdir -p sbom
-          syft . -o spdx-json=sbom/sylvia-iot-gui-spdx.json
-          syft . -o cyclonedx-json=sbom/sylvia-iot-gui-cyclonedx.json
+          npx cyclonedx-npm --omit dev --spec-version 1.6 --output-reproducible \
+            --output-file sbom/sylvia-iot-gui-cyclonedx.json
+          CREATED=$(TZ=UTC git log -1 --format=%cd --date=format-local:%Y-%m-%dT%H:%M:%SZ)
+          python3 -I .github/workflows/files/sbom/cdx2spdx.py \
+            sbom/sylvia-iot-gui-cyclonedx.json sbom/sylvia-iot-gui-spdx.json \
+            --name sylvia-iot-gui --version $VER --created $CREATED
           tar cf sbom.tar sbom
           xz -z -9 -e sbom.tar
           mv sbom.tar.xz $BIN_DIR/

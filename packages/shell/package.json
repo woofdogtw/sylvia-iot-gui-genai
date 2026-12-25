@@ -1,6 +1,6 @@
 {
   "name": "@sylvia-iot/shell",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Sylvia-IoT main shell framework",
   "productName": "Sylvia-IoT",
   "private": true,
@@ -20,22 +20,22 @@
     "@quasar/extras": "^2.1.0",
     "@sylvia-iot/mfe-example": "*",
     "@sylvia-iot/shared": "*",
-    "axios": "^1.22.0",
+    "axios": "^1.23.0",
     "pinia": "^4.1.1",
-    "quasar": "^2.36.0",
-    "vue": "^3.5.47",
-    "vue-i18n": "^11.5.2",
-    "vue-router": "^5.7.3"
+    "quasar": "^2.37.0",
+    "vue": "^3.5.48",
+    "vue-i18n": "^11.6.0",
+    "vue-router": "^5.7.7"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0",
-    "@quasar/app-vite": "^3.10.4",
-    "@vitejs/plugin-vue": "^6.1.1",
+    "@playwright/test": "^1.66.1",
+    "@quasar/app-vite": "^3.11.0",
+    "@vitejs/plugin-vue": "^6.1.2",
     "@vitest/coverage-v8": "^5.1.2",
     "@vue/test-utils": "^2.6.0",
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
-    "eslint-plugin-vue": "^10.13.0",
+    "eslint-plugin-vue": "^10.14.0",
     "jsdom": "^31.3.0",
     "vitest": "^5.1.2"
   }
