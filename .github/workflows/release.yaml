@@ -25,6 +25,16 @@ jobs:
 
       - run: npm ci
 
+      - name: Generate CycloneDX SBOM
+        # Development dependencies (build, test and lint tools) are not shipped. cyclonedx-npm is a
+        # development dependency, so the lock file pins it; a missing binary fails the step. It must
+        # run before the build: the build writes to `node_modules`, and npm then no longer uses its
+        # record of the installed packages, which holds the package checksums.
+        run: |
+          mkdir -p sbom
+          ./node_modules/.bin/cyclonedx-npm --omit dev --spec-version 1.6 --output-reproducible \
+            --output-file sbom/sylvia-iot-gui-cyclonedx.json
+
       - name: Build SPA (full — includes all plugins)
         run: npm run build
 
@@ -50,13 +60,9 @@ jobs:
           echo "VER=$VER" >> $GITHUB_ENV
 
       - name: Generate SBOM
-        # Development dependencies (build, test and lint tools) are not shipped. cyclonedx-npm is a
-        # development dependency, so the lock file pins it. npm and Syft cannot write an SPDX file
-        # with the npm package data for this workspace layout, so it is converted from CycloneDX.
+        # npm and Syft cannot write an SPDX file with the npm package data for this workspace
+        # layout, so it is converted from the CycloneDX SBOM.
         run: |
-          mkdir -p sbom
-          npx cyclonedx-npm --omit dev --spec-version 1.6 --output-reproducible \
-            --output-file sbom/sylvia-iot-gui-cyclonedx.json
           CREATED=$(TZ=UTC git log -1 --format=%cd --date=format-local:%Y-%m-%dT%H:%M:%SZ)
           python3 -I .github/workflows/files/sbom/cdx2spdx.py \
             sbom/sylvia-iot-gui-cyclonedx.json sbom/sylvia-iot-gui-spdx.json \

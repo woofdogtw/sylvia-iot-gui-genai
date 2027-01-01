@@ -29,7 +29,7 @@ jobs:
       - name: Install lcov and badge generator
         run: |
           sudo apt-get install -y lcov
-          curl -kLO https://github.com/romainreignier/lcov_badge_generator/releases/download/$LCOV_BADGE_VER/lcov_badge_generator
+          curl -fsSLO https://github.com/romainreignier/lcov_badge_generator/releases/download/$LCOV_BADGE_VER/lcov_badge_generator
           chmod +x lcov_badge_generator
           sudo install lcov_badge_generator /usr/local/bin
 
@@ -81,7 +81,7 @@ jobs:
         run: npm run build
 
       - name: Serve SPA on port 9000
-        run: npx -y serve packages/shell/dist/spa -l 9000 &
+        run: python3 -m http.server 9000 --directory packages/shell/dist/spa &
 
       - name: Wait for web server
         run: timeout 30 bash -c 'until curl -sf http://localhost:9000; do sleep 1; done'
@@ -129,7 +129,7 @@ jobs:
         run: npm run build
 
       - name: Serve SPA on port 9000
-        run: npx -y serve packages/shell/dist/spa -l 9000 &
+        run: python3 -m http.server 9000 --directory packages/shell/dist/spa &
 
       - name: Wait for web server
         run: timeout 30 bash -c 'until curl -sf http://localhost:9000; do sleep 1; done'
@@ -177,7 +177,7 @@ jobs:
         run: npm run build
 
       - name: Serve SPA on port 9000
-        run: npx -y serve packages/shell/dist/spa -l 9000 &
+        run: python3 -m http.server 9000 --directory packages/shell/dist/spa &
 
       - name: Wait for web server
         run: timeout 30 bash -c 'until curl -sf http://localhost:9000; do sleep 1; done'

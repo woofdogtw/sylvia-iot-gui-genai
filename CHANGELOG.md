@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## 0.1.7 - 2027-01-01
+
+Works with Sylvia-IoT core 0.6.0 and later, like 0.1.6. No change to the GUI's behavior, its configuration or the external plugin interface.
+
+### Fixed
+
+- **Release SBOM**: The 0.1.6 SBOM had no package checksums, because it was generated after the build. The build writes to `node_modules`, and npm then no longer uses its record of the installed packages, which holds the checksums. The CycloneDX SBOM is now generated right after `npm ci`, so each npm package has its SHA-512 hash, and the SPDX file its checksum.
+
+### Changed
+
+- **CI**: Only tools that the lock file pins, or that the runner provides, are run.
+  - The release runs `cyclonedx-npm` from `node_modules/.bin`. `npx` would download an unrelated package of the same name if the local one were missing.
+  - The E2E tests serve the SPA with `python3 -m http.server`, instead of downloading the latest `serve` with `npx -y` on every run.
+  - The coverage badge tool is downloaded with TLS verification (`curl -fsSLO` instead of `curl -kLO`).
+- **Dependencies**: Upgrade to the latest stable versions.
+  - Runtime: `vue` ^3.5.48→^3.5.49, `vue-i18n` ^11.6.0→^11.7.3.
+  - Development: lock file update, which fixes the glob (GHSA-w4g8-mp59-hhc3) and minimatch (GHSA-p9q2-3w37-w9wr) advisories.
+  - Not fixed: `html-minifier-terser` (development only) has 8 advisories published on 2026-12-30, the most severe rated high: GHSA-8hjf-fpv2-qp3w, GHSA-rhj3-8v7v-9x9v, GHSA-64vc-xmc6-68xc, GHSA-w94h-pxwq-2r67, GHSA-8qm5-hj8f-2jcg, GHSA-fqqw-8w82-9whr, GHSA-xj2w-hgmw-33h3 and GHSA-xwg2-h89f-j6f4. No version has a fix yet, including the latest (8.0.0). `@quasar/app-vite` uses it only at build time, to minify the repository's own `index.html`, and it is not part of the release files. `npm audit --omit=dev` reports 0 vulnerabilities.
+
 ## 0.1.6 - 2026-12-25
 
 Works with Sylvia-IoT core 0.6.0 and later, like 0.1.5. No change to the GUI's behavior, its configuration or the external plugin interface.
