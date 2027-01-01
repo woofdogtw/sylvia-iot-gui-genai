@@ -23,6 +23,7 @@ Each GitHub release SHALL publish `sbom.tar.xz`, which contains the software bil
 - **AND** they SHALL include the workspace packages (`@sylvia-iot/shell`, `@sylvia-iot/shared` and the built-in plugins)
 - **AND** they SHALL NOT list development-only packages (for example test, lint and E2E tools), nor files that are not packages (for example CI workflow files)
 - **AND** the CycloneDX SBOM SHALL record the dependencies between the packages
+- **AND** for each package from the npm registry, the CycloneDX SBOM SHALL give the download location and the SHA-512 checksum of the package from the lock file
 
 #### Scenario: Valid SPDX document
 
